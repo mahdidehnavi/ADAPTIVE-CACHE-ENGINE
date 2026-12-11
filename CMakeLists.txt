@@ -19,3 +19,5 @@ target_include_directories(a PRIVATE
 if(WIN32)
     target_link_libraries(a PRIVATE ws2_32)
 endif()
+enable_testing()
+add_subdirectory(tests)
