@@ -4,7 +4,6 @@
 #include <vector>
 #include "cache/CacheEntry.hpp"
 
-// یک گره‌ی لیست. prev و next همیشه معتبرند (به خاطر گره‌های نگهبان).
 struct Node {
     Key   key;
     Node* prev;
@@ -13,18 +12,12 @@ struct Node {
     explicit Node(const Key& k = Key()) : key(k), prev(nullptr), next(nullptr) {}
 };
 
-// لیست پیوندی دوطرفه با دو گره‌ی نگهبان (head و tail) که داده ندارند.
-//
-//   [head] <-> [تازه‌ترین] <-> ... <-> [قدیمی‌ترین] <-> [tail]
-//
-// قرارداد: «جلو» = تازه‌ترین، «عقب» = قدیمی‌ترین (قربانی بعدی).
-// همه‌ی عملیات O(1) هستند، به‌جز clear / destructor / keysBackToFront که O(n) هستند.
 class DoublyLinkedList {
-    Node* head;   // نگهبان ابتدا
-    Node* tail;   // نگهبان انتها
-    int count;  // تعداد گره‌های واقعی (بدون نگهبان‌ها)
+    Node* head;
+    Node* tail;
+    int count;
 
-    void unlink(Node* n);           // n را از لیست جدا می‌کند (delete نمی‌کند)
+    void unlink(Node* n);           //جدا کردن n از لیست
     void insertAfterHead(Node* n);  // n را درست بعد از head می‌گذارد
 
 public:
@@ -32,21 +25,21 @@ public:
     ~DoublyLinkedList();
 
     // کپی ممنوع: دو لیست نباید گره‌های مشترک داشته باشند (double free)
-    DoublyLinkedList(const DoublyLinkedList&)            = delete;
-    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
+    DoublyLinkedList(const DoublyLinkedList&)            = delete; //<<<<<<<<<<this
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete; //<<<<<<<<<<this
 
     Node* pushFront(const Key& key);  // گره‌ی جدید می‌سازد، جلوی لیست می‌گذارد و آدرسش را برمی‌گرداند
-    void  moveToFront(Node* n);       // گره‌ی موجود را به جلو می‌برد
+    void  moveToFront(Node* n);       // گره‌ی را به جلو می‌برد
     void  remove(Node* n);            // گره را از لیست جدا و delete می‌کند
 
-    Node* front() const;              // تازه‌ترین؛ nullptr اگر خالی
-    Node* back() const;               // قدیمی‌ترین؛ nullptr اگر خالی
+    Node* front() const;              // اولین عنصر رو برمیگردونه
+    Node* back() const;               // آخرین عنصر رو برمیگردونه
 
     int  size() const;
     bool empty() const;
     void clear();
 
-    // کلیدها از قدیمی‌ترین (عقب) تا تازه‌ترین (جلو)
+    // کلید ها رو به ترتیب میریزه داخل وکتور
     std::vector<Key> keysBackToFront() const;
 };
 
