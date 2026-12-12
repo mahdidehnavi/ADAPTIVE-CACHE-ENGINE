@@ -12,7 +12,7 @@ DoublyLinkedList::~DoublyLinkedList() {
     delete tail;
 }
 
-// --- توابع کمکی خصوصی ---
+// توابع خصوصی
 
 void DoublyLinkedList::unlink(Node* n) {
     n->prev->next = n->next;
@@ -28,7 +28,7 @@ void DoublyLinkedList::insertAfterHead(Node* n) {
     head->next = n;
 }
 
-// --- عملیات عمومی ---
+// توابع عمومی
 
 Node* DoublyLinkedList::pushFront(const Key& key) {
     Node* n = new Node(key);
