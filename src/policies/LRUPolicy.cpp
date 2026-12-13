@@ -36,6 +36,10 @@ Key LRUPolicy::evict() { // Put پر
     return key;
 }
 
+bool LRUPolicy::contains(const Key& key) const {
+    return index.find(key) != index.end();
+}
+
 std::vector<Key> LRUPolicy::order() const { return list.keysBackToFront(); }
 
 void LRUPolicy::clear() {

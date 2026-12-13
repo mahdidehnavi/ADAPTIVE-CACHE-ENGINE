@@ -1,8 +1,7 @@
 #ifndef SHADOW_CACHE
 #define SHADOW_CACHE
 
-#include "include/policies/FIFOPolicy.hpp"
-#include "include/policies/LRUPolicy.hpp"
+#include "policies/ReplacementPolicy.hpp"
 #include <memory>
 
 class ShadowCache {

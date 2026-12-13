@@ -11,8 +11,8 @@ private:
     ShadowCache shadowFIFO;
     ShadowCache shadowLRU;
 
-    int E;
-    int requestsSinceEvaluation;
+    int E=2;
+    int requestsSinceEvaluation=0;
 
 public:
 
@@ -21,7 +21,7 @@ public:
 
     bool shouldEvaluate() const;
 
-    PolicyType evaluate();
+    PolicyType evaluate(PolicyType );
 
     void clear();
 };

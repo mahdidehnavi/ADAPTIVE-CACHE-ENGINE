@@ -12,7 +12,11 @@ void Cache::Create(int capacity) {
     FIFO.clear();
     LRU.clear();
 
+    controller.CreatShadowCache(capacity);
+
     active = &FIFO;
+    CacheMode = PolicyType::FIFO;
+    switch_count = 0;
 
     hits = 0;
     misses = 0;
@@ -60,25 +64,41 @@ void Cache::Put(Key key, int value) {
     FIFO.onInsert(key);
     LRU.onInsert(key);
 }
- bool Cache::Get(const Key& key, int& value){
-    if (active == nullptr) {
-        throw std::logic_error("Cache has not been created");
+ bool Cache::Get(const Key& key, int& value) {
+
+    if (CacheMode == PolicyType::ADAPTIVE) {
+        controller.recordGet(key);
     }
 
     auto it = data.find(key);
 
     if (it == data.end()) {
         ++misses;
-        return false;
+    }
+    else {
+        ++hits;
+        value = it->second;
+        active->onAccess(key);
     }
 
-    value=it->second;
-    ++hits;
+    if (CacheMode == PolicyType::ADAPTIVE &&
+        controller.shouldEvaluate()) {
 
-    FIFO.onAccess(key);
-    LRU.onAccess(key);
+        PolicyType currentPolicy =
+            (active == &FIFO)
+                ? PolicyType::FIFO
+                : PolicyType::LRU;
 
-    return true;
+        PolicyType selectedPolicy =
+            controller.evaluate(currentPolicy);
+
+        if (selectedPolicy != currentPolicy) {
+            SetActivePolicy(selectedPolicy);
+            ++switch_count;
+        }
+    }
+
+    return it != data.end();
 }
 bool Cache::Remove(Key key) {
     if (active == nullptr) {
@@ -98,18 +118,39 @@ bool Cache::Remove(Key key) {
 
     return true;
 }
-void Cache::clear(){
+int Cache::GetSwitchCount()const{
+    return this->switch_count;
+}
 
+void Cache::clear(){
+    FIFO.clear();
+    LRU.clear();
+    data.clear();
+    controller.clear();
+    hits = 0;
+    misses = 0;
+    evictions = 0;
+    switch_count = 0;
+    lastEvicted = Key{};
 }
 void Cache::SetModeFIFO(){
+    this->CacheMode=PolicyType::FIFO;
     active=&FIFO;
 }
 void Cache::SetModeLRU(){
+    this->CacheMode=PolicyType::LRU;
     active=&LRU;
 }
 void Cache::SetModeAdaptive(){ //active adaptive
-
+    this->CacheMode=PolicyType::ADAPTIVE;
 }
-void Cache::SetActivePolicy(){ // taein eshare gar siasat faEal
-
+void Cache::SetActivePolicy(PolicyType type){ // taein eshare gar siasat faEal 
+    switch (type){
+    case PolicyType::FIFO:
+        active = &FIFO;
+        break;
+    case PolicyType::LRU:
+        active = &LRU;
+        break;
+    }
 }

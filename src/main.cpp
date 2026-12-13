@@ -1,32 +1,27 @@
 #include <iostream>
 #include "cache/Cache.hpp"
 
-using namespace std;
-
 int main() {
     Cache cache;
-
-    cache.Create(3);
-    cache.SetModeLRU();
-
-    cache.Put("A", 10);
-    cache.Put("B", 20);
-    cache.Put("C", 30);
+    cache.Create(2);
+    // cache.SetModeAdaptive();
 
     int value;
 
-    // Access A: A becomes MRU
+    cache.Put("A", 10);
+    cache.Put("B", 20);
+
+    std::cout << "Initial policy: FIFO\n\n";
+
+    cache.Get("A", value);
+    cache.Get("B", value);
+    cache.Get("A", value);
+    cache.Get("C", value);
     cache.Get("A", value);
 
-    // Insert D: B should be evicted
-    cache.Put("D", 40);
+    std::cout << "After evaluation:\n";
+    std::cout << "Switch count: "
+              << cache.GetSwitchCount() << '\n';
 
-    cout << "Get A: " << cache.Get("A", value) << endl;
-    cout << "Get B: " << cache.Get("B", value) << endl;
-    cout << "Get C: " << cache.Get("C", value) << endl;
-    cout << "Get D: " << cache.Get("D", value) << endl;
-
-    cout << "Hits: " << cache.hits << endl;
-    cout << "Misses: " << cache.misses << endl;
-    cout << "Evictions: " << cache.evictions << endl;
+    return 0;
 }

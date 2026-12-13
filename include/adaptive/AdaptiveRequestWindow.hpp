@@ -7,16 +7,18 @@
 class RollingRequestWindow {
 private:
     std::vector<Key> requests;
-
-    int W=0;
+    
+    int W=3;
     int nextIndex=0;
     int count=0;
 
 public:
     void add(const Key& key);
+    void SetWindow(int W);
     std::vector<Key> getRequests() const;
     bool isFull() const;
     void clear();
+    int size()const;
 };
 
 

@@ -13,6 +13,10 @@ void FIFOPolicy::onAccess(const Key&) {
 
 }
 
+bool FIFOPolicy::contains(const Key& key) const {
+    return index.find(key) != index.end();
+}
+
 void FIFOPolicy::onRemove(const Key& key) { // Put
     auto it = index.find(key);
     if (it == index.end()) return;
