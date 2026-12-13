@@ -5,6 +5,8 @@
 
 #include "cache/CacheEntry.hpp"
 
+enum PolicyType {FIFO, LRU , ADAPTIVE};
+
 class ReplacementPolicy {
 public:
     virtual ~ReplacementPolicy() = default;
