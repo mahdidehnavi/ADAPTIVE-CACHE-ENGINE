@@ -8,15 +8,20 @@
 #include <unordered_map>
 class Cache{
 
-    int capacity;
-    ReplacementPolicy * active; 
+    int capacity=0;
+    ReplacementPolicy * active =nullptr; 
     LRUPolicy LRU;
     FIFOPolicy FIFO;
 
+    PolicyType CacheMode=PolicyType::FIFO;
+
     
     
-    AdaptiveController contoller;
+    AdaptiveController controller;
     std::unordered_map<Key, int> data;
+
+    int switch_count = 0;
+
     public:
 
     int hits = 0;
@@ -33,7 +38,10 @@ class Cache{
     void SetModeFIFO();
     void SetModeLRU();
     void SetModeAdaptive(); //active adaptive
-    void SetActivePolicy(); // taein eshare gar siasat faEal
+    void SetActivePolicy(PolicyType type); // taein eshare gar siasat faEal
+
+
+    int GetSwitchCount()const;
 
 };
 

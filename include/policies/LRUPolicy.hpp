@@ -18,6 +18,8 @@ public:
     void onRemove(const Key& key) override;
     Key  evict() override;
 
+    bool contains(const Key& key) const override;
+    
     std::vector<Key> order() const override;
 
     void        clear() override;
