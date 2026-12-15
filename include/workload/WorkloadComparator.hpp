@@ -16,4 +16,4 @@ public:
         int cacheCapacity,
         bool loadOnMiss = true
     );
-};
+}; 

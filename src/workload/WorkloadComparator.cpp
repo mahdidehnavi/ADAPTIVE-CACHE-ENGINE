@@ -31,6 +31,5 @@ std::vector<WorkloadComparisonRow> WorkloadComparator::Compare(
         );
         results.push_back(row);
     }
-
     return results;
 }

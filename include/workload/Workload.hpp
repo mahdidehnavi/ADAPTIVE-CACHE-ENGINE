@@ -8,7 +8,7 @@ enum class RequestType {
     PUT,
     GET,
     REMOVE
-};
+}; 
 
 struct WorkloadRequest {
     RequestType type;
@@ -22,7 +22,7 @@ class Workload {
         std::vector<WorkloadRequest> requests;
 
     public:
-        explicit Workload(const std::string& name = "Unnamed Workload");
+        Workload(const std::string& name = "Unnamed Workload");
 
         void addPut(const Key& key, Value value);
         void addGet(const Key& key, Value backingValue = 0);

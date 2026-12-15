@@ -1,151 +1,218 @@
 #include "workload/WorkloadGenerator.hpp"
 
-#include <random>
 #include <stdexcept>
 #include <string>
-#include <vector>
 
-    namespace {
+namespace {
 
-    Key makeAlphabeticKey(int index) {
-        if (index < 0) {
-            throw std::invalid_argument("Key index cannot be negative");
-        }
-        if (index < 26) {
-            return Key(1, static_cast<char>('A' + index));
-        }
-        return "K" + std::to_string(index);
+// تولید مقدار ثابت برای هر کلید
+Value valueForKey(const Key& key) {
+    unsigned int hash = 0;
+
+    for (unsigned char ch : key) {
+        hash = hash * 31U + ch;
     }
 
-    Key makeFirstChangingHotKey(int index) {
-        if (index < 22) {
-            return Key(1, static_cast<char>('A' + index));
-        }
-        return "OLD_" + std::to_string(index);
+    return static_cast<Value>(hash & 0x7fffffffU);
+}
+
+// ساخت کلیدهای پیمایش متوالی
+Key makeScanKey(int index) {
+    if (index < 0) {
+        throw std::invalid_argument("Scan index cannot be negative");
     }
 
-    Key makeSecondHotKey(int index) {
-        static const char keys[] = {'W', 'X', 'Y', 'Z'};
-        if (index < 4) {
-            return Key(1, keys[index]);
-        }
-        return "NEW_" + std::to_string(index);
+    if (index < 26) {
+        return Key(1, static_cast<char>('A' + index));
     }
 
-    Value valueForKey(const Key& key) {
-        // مقدار ثابت و قابل تکرار برای شبیه‌سازی منبع اصلی داده‌ها.
-        unsigned int value = 0;
-        for (unsigned char ch : key) {
-            value = value * 31U + ch;
-        }
-        return static_cast<Value>(value & 0x7fffffffU);
+    return "SCAN_" + std::to_string(index);
+}
+
+// اضافه کردن یک دنباله از درخواست‌های GET
+void appendGetSequence(
+    Workload& workload,
+    const std::string& sequence,
+    int requestCount
+) {
+    if (sequence.empty()) {
+        throw std::invalid_argument("GET sequence cannot be empty");
     }
 
-    void appendRandomGets(
-        Workload& workload,
-        const std::vector<Key>& keys,
-        int count,
-        std::mt19937& generator
-    ) {
-        std::uniform_int_distribution<std::size_t> distribution(0, keys.size() - 1);
-        for (int i = 0; i < count; ++i) {
-            const Key& key = keys[distribution(generator)];
-            workload.addGet(key, valueForKey(key));
-        }
+    if (requestCount < 0) {
+        throw std::invalid_argument("Request count cannot be negative");
     }
 
-    } // namespace
+    for (int i = 0; i < requestCount; ++i) {
 
-    Workload WorkloadGenerator::GenerateRepeatedHotSet(
-        int hotSetSize,
-        int requestCount,
-        unsigned int seed
-    ) {
-        if (hotSetSize <= 0 || requestCount <= 0) {
-            throw std::invalid_argument("Hot set size and request count must be positive");
-        }
+        const Key key(
+            1,
+            sequence[static_cast<std::size_t>(i) % sequence.size()]
+        );
 
-        Workload workload("Repeated Hot Set");
-        std::vector<Key> keys;
-        keys.reserve(static_cast<std::size_t>(hotSetSize));
+        workload.addGet(key, valueForKey(key));
+    }
+}
 
-        for (int i = 0; i < hotSetSize; ++i) {
-            keys.push_back(makeAlphabeticKey(i));
-        }
+} // namespace
 
-        std::mt19937 generator(seed);
-        appendRandomGets(workload, keys, requestCount, generator);
-        return workload;
+
+// ==========================================
+// Scenario 1: Repeated Hot Set
+// ==========================================
+
+Workload WorkloadGenerator::GenerateRepeatedHotSet(
+    int hotSetSize,
+    int requestCount,
+    unsigned int seed
+) {
+    (void)seed;
+
+    if (hotSetSize != 4) {
+        throw std::invalid_argument(
+            "Repeated Hot Set requires four keys: A, B, C, D"
+        );
     }
 
-    Workload WorkloadGenerator::GenerateSequentialScan(
-        int cacheCapacity,
-        int scanLength,
-        int initialHotSetSize
-    ) {
-        if (cacheCapacity <= 0) {
-            throw std::invalid_argument("Cache capacity must be positive");
-        }
-        if (initialHotSetSize == -1) {
-            initialHotSetSize = cacheCapacity;
-        }
-        if (initialHotSetSize <= 0 || initialHotSetSize > cacheCapacity) {
-            throw std::invalid_argument("Initial hot set must be between 1 and cache capacity");
-        }
-        if (scanLength <= cacheCapacity) {
-            throw std::invalid_argument("Sequential scan length must exceed cache capacity");
-        }
-
-        Workload workload("Sequential Scan");
-        std::vector<Key> initialKeys;
-        initialKeys.reserve(static_cast<std::size_t>(initialHotSetSize));
-
-        // مرحله اول: قراردادن داده‌های پرتکرار اولیه در Cache.
-        for (int i = 0; i < initialHotSetSize; ++i) {
-            Key key = "HOT_" + std::to_string(i);
-            initialKeys.push_back(key);
-            workload.addPut(key, valueForKey(key));
-        }
-
-        // مرحله دوم: پیمایش داده‌های جدید و متمایز.
-        for (int i = 0; i < scanLength; ++i) {
-            Key key = "SCAN_" + std::to_string(i);
-            workload.addGet(key, valueForKey(key));
-        }
-
-        // مرحله سوم: بررسی اینکه چه تعداد از داده‌های اولیه باقی مانده‌اند.
-        for (const Key& key : initialKeys) {
-            workload.addGet(key, valueForKey(key));
-        }
-
-        return workload;
+    if (requestCount <= 0) {
+        throw std::invalid_argument(
+            "Request count must be positive"
+        );
     }
 
-    Workload WorkloadGenerator::GenerateChangingHotSet(
-        int hotSetSize,
-        int requestsPerPhase,
-        unsigned int seed
-    ) {
-        if (hotSetSize <= 0 || requestsPerPhase <= 0) {
-            throw std::invalid_argument("Hot set size and requests per phase must be positive");
-        }
+    Workload workload("Repeated Hot Set");
 
-        Workload workload("Changing Hot Set");
-        std::vector<Key> firstSet;
-        std::vector<Key> secondSet;
-        firstSet.reserve(static_cast<std::size_t>(hotSetSize));
-        secondSet.reserve(static_cast<std::size_t>(hotSetSize));
+    // الگوی نمونه PDF
+    appendGetSequence(
+        workload,
+        "ABCABDABCABD",
+        requestCount
+    );
 
-        for (int i = 0; i < hotSetSize; ++i) {
-            firstSet.push_back(makeFirstChangingHotKey(i));
-            secondSet.push_back(makeSecondHotKey(i));
-        }
+    return workload;
+}
 
-        std::mt19937 generator(seed);
 
-        appendRandomGets(workload, firstSet, requestsPerPhase, generator);
+// ==========================================
+// Scenario 2: Sequential Scan
+// ==========================================
 
-        appendRandomGets(workload, secondSet, requestsPerPhase, generator);
-
-        return workload;
+Workload WorkloadGenerator::GenerateSequentialScan(
+    int cacheCapacity,
+    int scanLength,
+    int initialHotSetSize
+) {
+    if (cacheCapacity <= 0) {
+        throw std::invalid_argument(
+            "Cache capacity must be positive"
+        );
     }
+
+    if (initialHotSetSize == -1) {
+        initialHotSetSize = cacheCapacity;
+    }
+
+    if (initialHotSetSize <= 0 ||
+        initialHotSetSize > cacheCapacity) {
+
+        throw std::invalid_argument(
+            "Initial hot set must be between 1 and cache capacity"
+        );
+    }
+
+    if (scanLength <= cacheCapacity) {
+        throw std::invalid_argument(
+            "Sequential scan length must exceed cache capacity"
+        );
+    }
+
+    Workload workload("Sequential Scan");
+
+    // مرحله اول: قراردادن داده‌های اولیه در Cache
+
+    for (int i = 0; i < initialHotSetSize; ++i) {
+
+        const Key key = "HOT_" + std::to_string(i);
+
+        workload.addPut(
+            key,
+            valueForKey(key)
+        );
+    }
+
+    // مرحله دوم: درخواست داده‌های متوالی و جدید
+
+    for (int i = 0; i < scanLength; ++i) {
+
+        const Key key = makeScanKey(i);
+
+        workload.addGet(
+            key,
+            valueForKey(key)
+        );
+    }
+
+    // مرحله سوم: بررسی مجدد داده‌های اولیه
+
+    for (int i = 0; i < initialHotSetSize; ++i) {
+
+        const Key key = "HOT_" + std::to_string(i);
+
+        workload.addGet(
+            key,
+            valueForKey(key)
+        );
+    }
+
+    return workload;
+}
+
+
+// ==========================================
+// Scenario 3: Changing Hot Set
+// ==========================================
+
+Workload WorkloadGenerator::GenerateChangingHotSet(
+    int hotSetSize,
+    int requestsPerPhase,
+    unsigned int seed
+) {
+    (void)seed;
+
+    if (hotSetSize != 4) {
+        throw std::invalid_argument(
+            "Changing Hot Set requires four keys per set"
+        );
+    }
+
+    if (requestsPerPhase <= 0) {
+        throw std::invalid_argument(
+            "Requests per phase must be positive"
+        );
+    }
+
+    Workload workload("Changing Hot Set");
+
+    // مرحله اول: ABCDABCDAB
+    appendGetSequence(
+        workload,
+        "ABCD",
+        requestsPerPhase
+    );
+
+    // مرحله دوم: WXYZWXYZWX
+    appendGetSequence(
+        workload,
+        "WXYZ",
+        requestsPerPhase
+    );
+
+    // بررسی نهایی مجموعه جدید
+    appendGetSequence(
+        workload,
+        "WXYZ",
+        4
+    );
+
+    return workload;
+}
