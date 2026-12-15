@@ -22,6 +22,7 @@ private:
     void CreateCache(const std::vector<std::string>& args);
     void Put(const std::vector<std::string>& args);
     void Get(const std::vector<std::string>& args);
+    void Remove(const std::vector<std::string>& args);
 
     // Utilities
     bool RequireCache() const;

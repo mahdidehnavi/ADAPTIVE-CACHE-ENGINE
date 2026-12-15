@@ -83,6 +83,9 @@ void CLI::ProcessCommand(
     else if (command == "GET") {
         Get(args);
     }
+    else if (command == "REMOVE") {
+    Remove(args);
+    }
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -154,6 +157,25 @@ void CLI::Get(const std::vector<std::string>& args) {
     else {
         std::cout << "MISS: "
                   << args[1] << " not found.\n";
+    }
+}
+void CLI::Remove(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: REMOVE <key>\n";
+        return;
+    }
+
+    if (cache.Remove(args[1])) {
+        std::cout << "REMOVE successful: "
+                  << args[1] << '\n';
+    }
+    else {
+        std::cout << "Key not found: "
+                  << args[1] << '\n';
     }
 }
 
