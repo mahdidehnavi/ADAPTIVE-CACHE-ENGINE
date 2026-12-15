@@ -84,7 +84,10 @@ void CLI::ProcessCommand(
         Get(args);
     }
     else if (command == "REMOVE") {
-    Remove(args);
+        Remove(args);
+    }
+    else if (command == "MODE") {
+        SetMode(args);
     }
     else {
         std::cout << "Unknown command: " << command << '\n';
@@ -199,6 +202,46 @@ bool CLI::ParseInteger(const std::string& input, int& value) const {
     catch (const std::exception&) {
         return false;
     }
+}
+
+void CLI::SetMode(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: MODE <FIFO|LRU|ADAPTIVE>\n";
+        return;
+    }
+
+    std::string mode = args[1];
+
+    // Mode names are case-insensitive.
+    std::transform(
+        mode.begin(),
+        mode.end(),
+        mode.begin(),
+        [](unsigned char c) {
+            return static_cast<char>(std::toupper(c));
+        }
+    );
+
+    if (mode == "FIFO") {
+        cache.SetModeFIFO();
+    }
+    else if (mode == "LRU") {
+        cache.SetModeLRU();
+    }
+    else if (mode == "ADAPTIVE") {
+        cache.SetModeAdaptive();
+    }
+    else {
+        std::cout << "Invalid mode: " << args[1] << '\n';
+        std::cout << "Available modes: FIFO, LRU, ADAPTIVE\n";
+        return;
+    }
+
+    std::cout << "Cache mode changed to " << mode << ".\n";
 }
 
 void CLI::PrintHelp() const {
