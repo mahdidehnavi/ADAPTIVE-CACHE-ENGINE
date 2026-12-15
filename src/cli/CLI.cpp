@@ -62,6 +62,7 @@ std::vector<std::string> CLI::Tokenize(
 }
 
 
+
 void CLI::ProcessCommand(
     const std::vector<std::string>& args
 ) {
@@ -74,38 +75,109 @@ void CLI::ProcessCommand(
         PrintHelp();
     }
     else if (command == "CREATE") {
-
-        if (args.size() != 2) {
-            std::cout << "Usage: CREATE <capacity>\n";
-            return;
-        }
-
-        try {
-            size_t pos = 0;
-            int capacity = std::stoi(args[1], &pos);
-
-            if (pos != args[1].size() || capacity <= 0) {
-                std::cout << "Invalid capacity.\n";
-                return;
-            }
-
-            cache.Create(capacity);
-            cacheCreated = true;
-
-            std::cout << "Cache created successfully.\n";
-            std::cout << "Capacity: " << capacity << '\n';
-            std::cout << "Initial policy: FIFO\n";
-        }
-        catch (const std::exception&) {
-            std::cout << "Invalid capacity.\n";
-        }
+        CreateCache(args);
+    }
+    else if (command == "PUT") {
+        Put(args);
+    }
+    else if (command == "GET") {
+        Get(args);
     }
     else {
         std::cout << "Unknown command: " << command << '\n';
-        std::cout << "Type HELP to see available commands.\n";
     }
 }
 
+
+void CLI::CreateCache(const std::vector<std::string>& args) {
+    if (args.size() != 2) {
+        std::cout << "Usage: CREATE <capacity>\n";
+        return;
+    }
+
+    int capacity;
+
+    if (!ParseInteger(args[1], capacity) || capacity <= 0) {
+        std::cout << "Invalid capacity.\n";
+        return;
+    }
+
+    cache.Create(capacity);
+    cacheCreated = true;
+
+    std::cout << "Cache created successfully.\n";
+    std::cout << "Capacity: " << capacity << '\n';
+    std::cout << "Initial policy: FIFO\n";
+}
+
+
+void CLI::Put(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 3) {
+        std::cout << "Usage: PUT <key> <value>\n";
+        return;
+    }
+
+    int value;
+
+    if (!ParseInteger(args[2], value)) {
+        std::cout << "Invalid value.\n";
+        return;
+    }
+
+    cache.Put(args[1], value);
+
+    std::cout << "PUT successful: "
+              << args[1] << " = " << value << '\n';
+}
+
+
+void CLI::Get(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: GET <key>\n";
+        return;
+    }
+
+    int value = 0;
+
+    if (cache.Get(args[1], value)) {
+        std::cout << "HIT: "
+                  << args[1] << " = " << value << '\n';
+    }
+    else {
+        std::cout << "MISS: "
+                  << args[1] << " not found.\n";
+    }
+}
+
+bool CLI::RequireCache() const {
+    if (!cacheCreated) {
+        std::cout << "Error: Create a cache first.\n";
+        return false;
+    }
+
+    return true;
+}
+
+bool CLI::ParseInteger(const std::string& input, int& value) const {
+    try {
+        size_t pos = 0;
+
+        value = std::stoi(input, &pos);
+
+        return pos == input.size();
+    }
+    catch (const std::exception&) {
+        return false;
+    }
+}
 
 void CLI::PrintHelp() const {
     std::cout << "\nAvailable commands:\n";
