@@ -17,21 +17,21 @@ struct WorkloadRequest {
 };
 
 class Workload {
-private:
-    std::string workloadName;
-    std::vector<WorkloadRequest> requests;
+    private:
+        std::string workloadName;
+        std::vector<WorkloadRequest> requests;
 
-public:
-    explicit Workload(const std::string& name = "Unnamed Workload");
+    public:
+        explicit Workload(const std::string& name = "Unnamed Workload");
 
-    void addPut(const Key& key, Value value);
-    void addGet(const Key& key, Value backingValue = 0);
-    void addRemove(const Key& key);
+        void addPut(const Key& key, Value value);
+        void addGet(const Key& key, Value backingValue = 0);
+        void addRemove(const Key& key);
 
-    const std::string& getName() const;
-    const std::vector<WorkloadRequest>& getRequests() const;
+        const std::string& getName() const;
+        const std::vector<WorkloadRequest>& getRequests() const;
 
-    int size() const;
-    bool empty() const;
-    void clear();
-};
+        int size() const;
+        bool empty() const;
+        void clear();
+    };
