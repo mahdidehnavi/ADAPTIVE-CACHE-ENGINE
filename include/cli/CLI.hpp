@@ -24,6 +24,7 @@ private:
     void Get(const std::vector<std::string>& args);
     void Remove(const std::vector<std::string>& args);
     void SetMode(const std::vector<std::string>& args);
+    void Clear(const std::vector<std::string>& args);
 
     // Utilities
     bool RequireCache() const;

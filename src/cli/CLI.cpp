@@ -89,6 +89,9 @@ void CLI::ProcessCommand(
     else if (command == "MODE") {
         SetMode(args);
     }
+    else if (command == "CLEAR") {
+        Clear(args);
+    }
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -242,6 +245,21 @@ void CLI::SetMode(const std::vector<std::string>& args) {
     }
 
     std::cout << "Cache mode changed to " << mode << ".\n";
+}
+
+void CLI::Clear(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: CLEAR\n";
+        return;
+    }
+
+    cache.clear();
+
+    std::cout << "Cache cleared successfully.\n";
 }
 
 void CLI::PrintHelp() const {
