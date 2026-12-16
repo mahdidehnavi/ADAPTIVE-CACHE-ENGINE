@@ -154,3 +154,48 @@ void Cache::SetActivePolicy(PolicyType type){ // taein eshare gar siasat faEal
         break;
     }
 }
+
+
+std::vector<std::pair<Key, int>> Cache::GetEntries() const {
+    std::vector<std::pair<Key, int>> entries;
+
+    if (active == nullptr) {
+        return entries;
+    }
+
+    std::vector<Key> keys = active->order();
+
+    for (const Key& key : keys) {
+        auto it = data.find(key);
+
+        if (it != data.end()) {
+            entries.push_back({key, it->second});
+        }
+    }
+
+    return entries;
+}
+
+
+int Cache::GetCapacity() const {
+    return capacity;
+}
+
+
+int Cache::GetSize() const {
+    return static_cast<int>(data.size());
+}
+
+
+PolicyType Cache::GetMode() const {
+    return CacheMode;
+}
+
+
+std::string Cache::GetActivePolicyName() const {
+    if (active == nullptr) {
+        return "NONE";
+    }
+
+    return active->name();
+}

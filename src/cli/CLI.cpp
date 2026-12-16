@@ -1,0 +1,371 @@
+
+#include "cli/CLI.hpp"
+
+#include <iostream>
+#include <sstream>
+#include <algorithm>
+#include <cctype>
+#include <stdexcept>
+
+void CLI::Run() {
+    std::string input;
+
+    std::cout << "================================\n";
+    std::cout << "      ADAPTIVE CACHE ENGINE\n";
+    std::cout << "================================\n";
+
+    std::cout << "Type HELP to see available commands.\n";
+
+    while (running) {
+        std::cout << "\ncache> ";
+
+        if (!std::getline(std::cin, input)) {
+            break;
+        }
+
+        std::vector<std::string> args = Tokenize(input);
+
+        if (args.empty()) {
+            continue;
+        }
+
+        ProcessCommand(args);
+    }
+
+    std::cout << "Exiting Adaptive Cache Engine...\n";
+}
+
+std::vector<std::string> CLI::Tokenize(
+    const std::string& input
+) const {
+
+    std::vector<std::string> args;
+    std::istringstream stream(input);
+
+    std::string token;
+
+    while (stream >> token) {
+        args.push_back(token);
+    }
+
+    // Commands are case-insensitive.
+    std::transform(
+        args[0].begin(),
+        args[0].end(),
+        args[0].begin(),
+        [](unsigned char c) {
+            return static_cast<char>(std::toupper(c));
+        }
+    );
+
+    return args;
+}
+
+
+
+void CLI::ProcessCommand(
+    const std::vector<std::string>& args
+) {
+    const std::string& command = args[0];
+
+    if (command == "EXIT") {
+        running = false;
+    }
+    else if (command == "HELP") {
+        PrintHelp();
+    }
+    else if (command == "CREATE") {
+        CreateCache(args);
+    }
+    else if (command == "PUT") {
+        Put(args);
+    }
+    else if (command == "GET") {
+        Get(args);
+    }
+    else if (command == "REMOVE") {
+        Remove(args);
+    }
+    else if (command == "MODE") {
+        SetMode(args);
+    }
+    else if (command == "CLEAR") {
+        Clear(args);
+    }
+    else if (command == "DISPLAY") {
+        Display(args);
+    }
+    else if (command == "STATS") {
+        Stats(args);
+    }
+    else {
+        std::cout << "Unknown command: " << command << '\n';
+    }
+}
+
+
+void CLI::CreateCache(const std::vector<std::string>& args) {
+    if (args.size() != 2) {
+        std::cout << "Usage: CREATE <capacity>\n";
+        return;
+    }
+
+    int capacity;
+
+    if (!ParseInteger(args[1], capacity) || capacity <= 0) {
+        std::cout << "Invalid capacity.\n";
+        return;
+    }
+
+    cache.Create(capacity);
+    cacheCreated = true;
+
+    std::cout << "Cache created successfully.\n";
+    std::cout << "Capacity: " << capacity << '\n';
+    std::cout << "Initial policy: FIFO\n";
+}
+
+
+void CLI::Put(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 3) {
+        std::cout << "Usage: PUT <key> <value>\n";
+        return;
+    }
+
+    int value;
+
+    if (!ParseInteger(args[2], value)) {
+        std::cout << "Invalid value.\n";
+        return;
+    }
+
+    cache.Put(args[1], value);
+
+    std::cout << "PUT successful: "
+              << args[1] << " = " << value << '\n';
+}
+
+
+void CLI::Get(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: GET <key>\n";
+        return;
+    }
+
+    int value = 0;
+
+    if (cache.Get(args[1], value)) {
+        std::cout << "HIT: "
+                  << args[1] << " = " << value << '\n';
+    }
+    else {
+        std::cout << "MISS: "
+                  << args[1] << " not found.\n";
+    }
+}
+void CLI::Remove(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: REMOVE <key>\n";
+        return;
+    }
+
+    if (cache.Remove(args[1])) {
+        std::cout << "REMOVE successful: "
+                  << args[1] << '\n';
+    }
+    else {
+        std::cout << "Key not found: "
+                  << args[1] << '\n';
+    }
+}
+
+bool CLI::RequireCache() const {
+    if (!cacheCreated) {
+        std::cout << "Error: Create a cache first.\n";
+        return false;
+    }
+
+    return true;
+}
+
+bool CLI::ParseInteger(const std::string& input, int& value) const {
+    try {
+        size_t pos = 0;
+
+        value = std::stoi(input, &pos);
+
+        return pos == input.size();
+    }
+    catch (const std::exception&) {
+        return false;
+    }
+}
+
+void CLI::SetMode(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 2) {
+        std::cout << "Usage: MODE <FIFO|LRU|ADAPTIVE>\n";
+        return;
+    }
+
+    std::string mode = args[1];
+
+    // Mode names are case-insensitive.
+    std::transform(
+        mode.begin(),
+        mode.end(),
+        mode.begin(),
+        [](unsigned char c) {
+            return static_cast<char>(std::toupper(c));
+        }
+    );
+
+    if (mode == "FIFO") {
+        cache.SetModeFIFO();
+    }
+    else if (mode == "LRU") {
+        cache.SetModeLRU();
+    }
+    else if (mode == "ADAPTIVE") {
+        cache.SetModeAdaptive();
+    }
+    else {
+        std::cout << "Invalid mode: " << args[1] << '\n';
+        std::cout << "Available modes: FIFO, LRU, ADAPTIVE\n";
+        return;
+    }
+
+    std::cout << "Cache mode changed to " << mode << ".\n";
+}
+
+void CLI::Clear(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: CLEAR\n";
+        return;
+    }
+
+    cache.clear();
+
+    std::cout << "Cache cleared successfully.\n";
+}
+
+void CLI::Display(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: DISPLAY\n";
+        return;
+    }
+
+    auto entries = cache.GetEntries();
+
+    if (entries.empty()) {
+        std::cout << "Cache is empty.\n";
+        return;
+    }
+
+    std::cout << "\nCurrent Cache Contents:\n";
+    std::cout << "-----------------------\n";
+
+    for (const auto& entry : entries) {
+        std::cout << entry.first << " : "
+                  << entry.second << '\n';
+    }
+
+    std::cout << "-----------------------\n";
+    std::cout << "Entries: " << entries.size() << '\n';
+}
+void CLI::Stats(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: STATS\n";
+        return;
+    }
+
+    std::string mode;
+
+    switch (cache.GetMode()) {
+        case PolicyType::FIFO:
+            mode = "FIFO";
+            break;
+
+        case PolicyType::LRU:
+            mode = "LRU";
+            break;
+
+        case PolicyType::ADAPTIVE:
+            mode = "ADAPTIVE";
+            break;
+    }
+
+    int totalRequests = cache.hits + cache.misses;
+
+    double hitRate = 0.0;
+
+    if (totalRequests > 0) {
+        hitRate = static_cast<double>(cache.hits)
+                / totalRequests * 100.0;
+    }
+
+    std::cout << "\n========== CACHE STATS ==========\n";
+
+    std::cout << "Mode: " << mode << '\n';
+    std::cout << "Active Policy: "
+              << cache.GetActivePolicyName() << '\n';
+
+    std::cout << "Capacity: " << cache.GetCapacity() << '\n';
+    std::cout << "Current Size: " << cache.GetSize() << '\n';
+
+    std::cout << "Hits: " << cache.hits << '\n';
+    std::cout << "Misses: " << cache.misses << '\n';
+    std::cout << "Evictions: " << cache.evictions << '\n';
+
+    std::cout << "Hit Rate: " << hitRate << "%\n";
+
+    std::cout << "Policy Switches: "
+              << cache.GetSwitchCount() << '\n';
+
+    std::cout << "=================================\n";
+}
+
+void CLI::PrintHelp() const {
+    std::cout << "\nAvailable commands:\n";
+
+    std::cout << "  CREATE <capacity>\n";
+    std::cout << "  PUT <key> <value>\n";
+    std::cout << "  GET <key>\n";
+    std::cout << "  REMOVE <key>\n";
+    std::cout << "  DISPLAY\n";
+    std::cout << "  STATS\n";
+    std::cout << "  MODE <FIFO|LRU|ADAPTIVE>\n";
+    std::cout << "  CLEAR\n";
+    std::cout << "  SEED <workload-type> [parameters]\n";
+    std::cout << "  REPLAY\n";
+    std::cout << "  COMPARE\n";
+    std::cout << "  HELP\n";
+    std::cout << "  EXIT\n";
+}
