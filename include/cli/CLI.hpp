@@ -26,6 +26,7 @@ private:
     void SetMode(const std::vector<std::string>& args);
     void Clear(const std::vector<std::string>& args);
     void Display(const std::vector<std::string>& args);
+    void Stats(const std::vector<std::string>& args);
 
     // Utilities
     bool RequireCache() const;

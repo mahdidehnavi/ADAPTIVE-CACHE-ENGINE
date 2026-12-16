@@ -95,6 +95,9 @@ void CLI::ProcessCommand(
     else if (command == "DISPLAY") {
         Display(args);
     }
+    else if (command == "STATS") {
+        Stats(args);
+    }
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -292,6 +295,61 @@ void CLI::Display(const std::vector<std::string>& args) {
 
     std::cout << "-----------------------\n";
     std::cout << "Entries: " << entries.size() << '\n';
+}
+void CLI::Stats(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: STATS\n";
+        return;
+    }
+
+    std::string mode;
+
+    switch (cache.GetMode()) {
+        case PolicyType::FIFO:
+            mode = "FIFO";
+            break;
+
+        case PolicyType::LRU:
+            mode = "LRU";
+            break;
+
+        case PolicyType::ADAPTIVE:
+            mode = "ADAPTIVE";
+            break;
+    }
+
+    int totalRequests = cache.hits + cache.misses;
+
+    double hitRate = 0.0;
+
+    if (totalRequests > 0) {
+        hitRate = static_cast<double>(cache.hits)
+                / totalRequests * 100.0;
+    }
+
+    std::cout << "\n========== CACHE STATS ==========\n";
+
+    std::cout << "Mode: " << mode << '\n';
+    std::cout << "Active Policy: "
+              << cache.GetActivePolicyName() << '\n';
+
+    std::cout << "Capacity: " << cache.GetCapacity() << '\n';
+    std::cout << "Current Size: " << cache.GetSize() << '\n';
+
+    std::cout << "Hits: " << cache.hits << '\n';
+    std::cout << "Misses: " << cache.misses << '\n';
+    std::cout << "Evictions: " << cache.evictions << '\n';
+
+    std::cout << "Hit Rate: " << hitRate << "%\n";
+
+    std::cout << "Policy Switches: "
+              << cache.GetSwitchCount() << '\n';
+
+    std::cout << "=================================\n";
 }
 
 void CLI::PrintHelp() const {
