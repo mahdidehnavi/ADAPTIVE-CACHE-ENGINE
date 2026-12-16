@@ -4,8 +4,11 @@
 #include "adaptive/AdaptiveController.hpp"
 #include "policies/FIFOPolicy.hpp"
 #include "policies/LRUPolicy.hpp"
-
+#include <vector>
+#include <utility>
+#include <string>
 #include <unordered_map>
+
 class Cache{
 
     int capacity=0;
@@ -41,7 +44,12 @@ class Cache{
     void SetActivePolicy(PolicyType type); // taein eshare gar siasat faEal
 
 
-    int GetSwitchCount()const;
+    std::vector<std::pair<Key, int>> GetEntries() const;
+    int                              GetCapacity() const;
+    int                              GetSize() const;
+    PolicyType                       GetMode() const;
+    std::string                      GetActivePolicyName() const;
+    int                              GetSwitchCount()const;
 
 };
 
