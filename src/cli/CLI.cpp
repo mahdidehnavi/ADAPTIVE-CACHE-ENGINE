@@ -92,6 +92,9 @@ void CLI::ProcessCommand(
     else if (command == "CLEAR") {
         Clear(args);
     }
+    else if (command == "DISPLAY") {
+        Display(args);
+    }
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -260,6 +263,35 @@ void CLI::Clear(const std::vector<std::string>& args) {
     cache.clear();
 
     std::cout << "Cache cleared successfully.\n";
+}
+
+void CLI::Display(const std::vector<std::string>& args) {
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: DISPLAY\n";
+        return;
+    }
+
+    auto entries = cache.GetEntries();
+
+    if (entries.empty()) {
+        std::cout << "Cache is empty.\n";
+        return;
+    }
+
+    std::cout << "\nCurrent Cache Contents:\n";
+    std::cout << "-----------------------\n";
+
+    for (const auto& entry : entries) {
+        std::cout << entry.first << " : "
+                  << entry.second << '\n';
+    }
+
+    std::cout << "-----------------------\n";
+    std::cout << "Entries: " << entries.size() << '\n';
 }
 
 void CLI::PrintHelp() const {
