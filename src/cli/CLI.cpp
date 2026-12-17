@@ -570,7 +570,7 @@ void CLI::PrintHelp() const {
     std::cout << "  SEED SEQUENTIAL <scanLength>\n";
     std::cout << "  SEED CHANGING <requestsPerPhase>\n";
     std::cout << "  SEED RANDOM <requestCount> <keyCount> <seed>\n";
-    std::cout << "  REPLAY\n";
+    std::cout << "  REPLAY WORKLOAD <FIFO|LRU|ADAPTIVE>\n";
     std::cout << "  COMPARE\n";
     std::cout << "  HELP\n";
     std::cout << "  EXIT\n";
