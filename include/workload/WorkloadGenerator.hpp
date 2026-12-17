@@ -21,4 +21,10 @@ public:
         int requestsPerPhase = 10,
         unsigned int seed = 1
     );
+
+    static Workload GenerateRandom(
+        int requestCount,
+        int keyCount,
+        unsigned int seed
+    );
 };

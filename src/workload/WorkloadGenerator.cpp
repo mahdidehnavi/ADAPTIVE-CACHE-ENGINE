@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 #include <string>
+#include <random>
+#include <vector>
 
 namespace {
 
@@ -213,6 +215,70 @@ Workload WorkloadGenerator::GenerateChangingHotSet(
         "WXYZ",
         4
     );
+
+    return workload;
+}
+
+
+Workload WorkloadGenerator::GenerateRandom(
+    int requestCount,
+    int keyCount,
+    unsigned int seed
+) {
+    if (requestCount <= 0) {
+        throw std::invalid_argument(
+            "Request count must be positive"
+        );
+    }
+
+    if (keyCount <= 0) {
+        throw std::invalid_argument(
+            "Key count must be positive"
+        );
+    }
+
+    Workload workload("Random Workload");
+
+    std::mt19937 generator(seed);
+
+    std::uniform_int_distribution<int> keyDistribution(
+        0, keyCount - 1
+    );
+
+    std::uniform_int_distribution<int> operationDistribution(
+        0, 2
+    );
+
+    std::uniform_int_distribution<int> valueDistribution(
+        1, 1000
+    );
+
+    for (int i = 0; i < requestCount; ++i) {
+
+        int keyIndex = keyDistribution(generator);
+
+        Key key = "K" + std::to_string(keyIndex);
+
+        int operation = operationDistribution(generator);
+
+        switch (operation) {
+
+            case 0:
+                workload.addGet(key, valueForKey(key));
+                break;
+
+            case 1:
+                workload.addPut(
+                    key,
+                    valueDistribution(generator)
+                );
+                break;
+
+            case 2:
+                workload.addRemove(key);
+                break;
+        }
+    }
 
     return workload;
 }
