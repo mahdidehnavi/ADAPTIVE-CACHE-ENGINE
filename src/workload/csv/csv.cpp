@@ -8,9 +8,60 @@
 #include <stdexcept>
 #include <string>
 
+namespace {
+
+// آماده‌سازی متن برای ذخیره در CSV
+std::string escapeCSV(const std::string& value) {
+
+    std::string escaped;
+
+    escaped.reserve(value.size() + 2);
+
+    escaped.push_back('"');
+
+    for (char ch : value) {
+
+        if (ch == '"') {
+            escaped += "\"\"";
+        }
+        else {
+            escaped.push_back(ch);
+        }
+    }
+
+    escaped.push_back('"');
+
+    return escaped;
+}
 
 
+// دریافت زمان اجرای آزمایش
+std::string currentTime() {
 
+    const std::time_t now = std::time(nullptr);
+
+    std::tm localTime{};
+
+#ifdef _WIN32
+    localtime_s(&localTime, &now);
+#else
+    localtime_r(&now, &localTime);
+#endif
+
+    std::ostringstream stream;
+
+    stream << std::put_time(
+        &localTime,
+        "%Y-%m-%d %H:%M:%S"
+    );
+
+    return stream.str();
+}
+
+}
+
+
+// ذخیره نتایج مقایسه در فایل CSV
 void CSVExporter::AppendComparison(
     const std::string& filePath,
     int cacheCapacity,
