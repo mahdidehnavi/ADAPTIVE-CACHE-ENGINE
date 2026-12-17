@@ -8,7 +8,7 @@ class RollingRequestWindow {
 private:
     std::vector<Key> requests;
     
-    int W=3;
+    int W=100;
     int nextIndex=0;
     int count=0;
 
