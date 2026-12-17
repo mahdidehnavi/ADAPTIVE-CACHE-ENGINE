@@ -5,7 +5,6 @@
 
 namespace {
 
-// تولید مقدار ثابت برای هر کلید
 Value valueForKey(const Key& key) {
     unsigned int hash = 0;
 
@@ -16,7 +15,6 @@ Value valueForKey(const Key& key) {
     return static_cast<Value>(hash & 0x7fffffffU);
 }
 
-// ساخت کلیدهای پیمایش متوالی
 Key makeScanKey(int index) {
     if (index < 0) {
         throw std::invalid_argument("Scan index cannot be negative");
@@ -29,7 +27,6 @@ Key makeScanKey(int index) {
     return "SCAN_" + std::to_string(index);
 }
 
-// اضافه کردن یک دنباله از درخواست‌های GET
 void appendGetSequence(
     Workload& workload,
     const std::string& sequence,
@@ -54,12 +51,10 @@ void appendGetSequence(
     }
 }
 
-} // namespace
+} 
 
 
-// ==========================================
 // Scenario 1: Repeated Hot Set
-// ==========================================
 
 Workload WorkloadGenerator::GenerateRepeatedHotSet(
     int hotSetSize,
@@ -82,7 +77,6 @@ Workload WorkloadGenerator::GenerateRepeatedHotSet(
 
     Workload workload("Repeated Hot Set");
 
-    // الگوی نمونه PDF
     appendGetSequence(
         workload,
         "ABCABDABCABD",
@@ -93,9 +87,7 @@ Workload WorkloadGenerator::GenerateRepeatedHotSet(
 }
 
 
-// ==========================================
 // Scenario 2: Sequential Scan
-// ==========================================
 
 Workload WorkloadGenerator::GenerateSequentialScan(
     int cacheCapacity,
@@ -128,7 +120,6 @@ Workload WorkloadGenerator::GenerateSequentialScan(
 
     Workload workload("Sequential Scan");
 
-    // مرحله اول: قراردادن داده‌های اولیه در Cache
 
     for (int i = 0; i < initialHotSetSize; ++i) {
 
@@ -140,7 +131,6 @@ Workload WorkloadGenerator::GenerateSequentialScan(
         );
     }
 
-    // مرحله دوم: درخواست داده‌های متوالی و جدید
 
     for (int i = 0; i < scanLength; ++i) {
 
@@ -168,9 +158,7 @@ Workload WorkloadGenerator::GenerateSequentialScan(
 }
 
 
-// ==========================================
 // Scenario 3: Changing Hot Set
-// ==========================================
 
 Workload WorkloadGenerator::GenerateChangingHotSet(
     int hotSetSize,
@@ -193,21 +181,18 @@ Workload WorkloadGenerator::GenerateChangingHotSet(
 
     Workload workload("Changing Hot Set");
 
-    // مرحله اول: ABCDABCDAB
     appendGetSequence(
         workload,
         "ABCD",
         requestsPerPhase
     );
 
-    // مرحله دوم: WXYZWXYZWX
     appendGetSequence(
         workload,
         "WXYZ",
         requestsPerPhase
     );
 
-    // بررسی نهایی مجموعه جدید
     appendGetSequence(
         workload,
         "WXYZ",
