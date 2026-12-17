@@ -25,11 +25,14 @@
 
 //     return 0;
 // }
+
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
 
+#include "csv/csv.hpp"
 #include "workload/WorkloadComparator.hpp"
 #include "workload/WorkloadGenerator.hpp"
 
@@ -41,14 +44,26 @@ void printScenario(
     const std::string& requestDescription
 ) {
     std::cout << "\n==================================================\n";
-    std::cout << "WORKLOAD: " << workload.getName() << '\n';
-    std::cout << "Cache capacity: " << cacheCapacity << '\n';
-    std::cout << "Requests: " << requestDescription << '\n';
-    std::cout << "Total operations: " << workload.size() << '\n';
+
+    std::cout << "WORKLOAD: "
+              << workload.getName() << '\n';
+
+    std::cout << "Cache capacity: "
+              << cacheCapacity << '\n';
+
+    std::cout << "Requests: "
+              << requestDescription << '\n';
+
+    std::cout << "Total operations: "
+              << workload.size() << '\n';
+
     std::cout << "--------------------------------------------------\n";
 
     const std::vector<WorkloadComparisonRow> rows =
-        WorkloadComparator::Compare(workload, cacheCapacity);
+        WorkloadComparator::Compare(
+            workload,
+            cacheCapacity
+        );
 
     std::cout << std::left
               << std::setw(12) << "Policy"
@@ -61,69 +76,117 @@ void printScenario(
               << '\n';
 
     for (const WorkloadComparisonRow& row : rows) {
-        std::cout << std::left << std::setw(12)
-                  << row.result.policyName
-                  << std::right << std::setw(9)
-                  << row.result.hits
+
+        const WorkloadRunResult& result = row.result;
+
+        std::cout << std::left
+                  << std::setw(12)
+                  << result.policyName
+
+                  << std::right
                   << std::setw(9)
-                  << row.result.misses
+                  << result.hits
+
+                  << std::setw(9)
+                  << result.misses
+
                   << std::setw(12)
-                  << row.result.evictions
+                  << result.evictions
+
                   << std::setw(11)
-                  << std::fixed << std::setprecision(2)
-                  << row.result.hitRate << '%'
+                  << std::fixed
+                  << std::setprecision(2)
+                  << result.hitRate
+                  << '%'
+
                   << std::setw(12)
-                  << row.result.policySwitches
+                  << result.policySwitches
+
                   << '\n';
     }
+
+    CSVExporter::AppendComparison(
+        "results/workload_results.csv",
+        cacheCapacity,
+        rows
+    );
+
+    std::cout << "\n[CSV] Results saved successfully!\n";
 }
 
 } // namespace
 
+
 int main() {
+
     try {
-        constexpr int capacity = 4;
 
         std::cout << "ADAPTIVE CACHE ENGINE - WORKLOAD DEMO\n";
-        std::cout << "Each scenario is executed independently with its configured capacity.\n";
 
+        std::cout << "Comparing FIFO, LRU and ADAPTIVE\n";
+
+
+        // ==========================================
         // Scenario 1: Repeated Hot Set
+        // ==========================================
+
         const Workload repeated =
-            WorkloadGenerator::GenerateRepeatedHotSet(4, 200);
+            WorkloadGenerator::GenerateRepeatedHotSet(4, 1000);
 
         printScenario(
             repeated,
             3,
-            "ABCABDABCABD (pattern repeated)"
+            "ABCABDABCABD repeated (1000 requests)"
         );
 
+
+        // ==========================================
         // Scenario 2: Sequential Scan
+        // ==========================================
+
         const Workload sequential =
-            WorkloadGenerator::GenerateSequentialScan(capacity, 16);
+            WorkloadGenerator::GenerateSequentialScan(4, 100);
 
         printScenario(
             sequential,
-            capacity,
-            "PUT HOT_0..HOT_3, GET A..P, then GET HOT_0..HOT_3"
+            4,
+            "PUT HOT_0..HOT_3, GET A..scan keys, then GET HOT keys"
         );
 
+
+        // ==========================================
         // Scenario 3: Changing Hot Set
+        // ==========================================
+
         const Workload changing =
-            WorkloadGenerator::GenerateChangingHotSet(4, 10);
+            WorkloadGenerator::GenerateChangingHotSet(4, 120);
 
         printScenario(
             changing,
-            capacity,
-            "ABCDABCDAB -> WXYZWXYZWX -> WXYZ"
+            4,
+            "ABCD hot phase -> WXYZ hot phase (120 requests per phase)"
         );
 
+
+        // ==========================================
+        // Finished
+        // ==========================================
+
         std::cout << "\n==================================================\n";
-        std::cout << "Workload demo finished.\n";
+
+        std::cout << "All workloads finished successfully.\n";
+
+        std::cout << "CSV file: results/workload_results.csv\n";
 
         return 0;
     }
+
     catch (const std::exception& error) {
-        std::cerr << "Error: " << error.what() << '\n';
+
+        std::cerr << "\nERROR: "
+                  << error.what()
+                  << '\n';
+
         return 1;
     }
 }
