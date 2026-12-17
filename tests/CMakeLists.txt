@@ -8,6 +8,8 @@ set(UNIT_TESTS
     DoublyLinkedListTests
     FIFOPolicyTests
     LRUPolicyTests
+    CacheTests
+    AdaptiveControllerTests
 )
 
 foreach(test_name ${UNIT_TESTS})
@@ -18,3 +20,28 @@ foreach(test_name ${UNIT_TESTS})
     )
     add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+add_executable(
+    WorkloadTests
+    integration/WorkloadTests.cpp
+    ${LIB_SOURCES}
+)
+
+target_include_directories(WorkloadTests PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_test(NAME WorkloadTests COMMAND WorkloadTests)
+add_executable(
+    CommandTests
+    integration/CommandTests.cpp
+    ${LIB_SOURCES}
+)
+
+target_include_directories(CommandTests PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_test(NAME CommandTests COMMAND CommandTests)
