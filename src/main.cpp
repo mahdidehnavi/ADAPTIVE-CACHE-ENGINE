@@ -30,8 +30,8 @@
 // #include <string>
 // #include <vector>
 
-// #include "workload/WorkloadComparator.hpp"
-// #include "workload/WorkloadGenerator.hpp"
+#include "workload/WorkloadComparator.hpp"
+#include "workload/WorkloadGenerator.hpp"
 
 // namespace {
 
@@ -128,7 +128,7 @@
 //     }
 // }
 
-
+#include <iostream>
 #include "cli/CLI.hpp"
 
 int main() {

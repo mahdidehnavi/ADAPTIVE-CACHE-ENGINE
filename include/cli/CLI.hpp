@@ -5,10 +5,17 @@
 #include <vector>
 
 #include "cache/Cache.hpp"
+#include "workload/Workload.hpp"
+#include "workload/WorkloadRunner.hpp"
+#include "workload/WorkloadComparator.hpp"
 
 class CLI {
 private:
     Cache cache;
+
+    // Workload
+    Workload currentWorkload;
+    bool workloadCreated = false;
 
     bool running = true;
     bool cacheCreated = false;
@@ -27,7 +34,9 @@ private:
     void Clear(const std::vector<std::string>& args);
     void Display(const std::vector<std::string>& args);
     void Stats(const std::vector<std::string>& args);
-
+    void ReplayWorkload(const std::vector<std::string>& args);
+    void Seed(const std::vector<std::string>& args);
+    void CompareWorkload(const std::vector<std::string>& args);
     // Utilities
     bool RequireCache() const;
     bool ParseInteger(const std::string& input, int& value) const;
