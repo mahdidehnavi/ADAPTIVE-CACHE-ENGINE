@@ -1,0 +1,10 @@
+RunTime,Workload,Algorithm,CacheCapacity,TotalOperations,GETRequests,Hits,Misses,HitRate,MissRate,Evictions,PolicySwitches
+"2026-12-17 14:05:22","Repeated Hot Set","FIFO",3,1000,1000,333,667,33.30,66.70,664,0
+"2026-12-17 14:05:22","Repeated Hot Set","LRU",3,1000,1000,665,335,66.50,33.50,332,0
+"2026-12-17 14:05:22","Repeated Hot Set","ADAPTIVE",3,1000,1000,632,368,63.20,36.80,365,1
+"2026-12-17 14:05:22","Sequential Scan","FIFO",4,108,104,0,104,0.00,100.00,104,0
+"2026-12-17 14:05:22","Sequential Scan","LRU",4,108,104,0,104,0.00,100.00,104,0
+"2026-12-17 14:05:22","Sequential Scan","ADAPTIVE",4,108,104,0,104,0.00,100.00,104,0
+"2026-12-17 14:05:22","Changing Hot Set","FIFO",4,244,244,236,8,96.72,3.28,4,0
+"2026-12-17 14:05:22","Changing Hot Set","LRU",4,244,244,236,8,96.72,3.28,4,0
+"2026-12-17 14:05:22","Changing Hot Set","ADAPTIVE",4,244,244,236,8,96.72,3.28,4,0
