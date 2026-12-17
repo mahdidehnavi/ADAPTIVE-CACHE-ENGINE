@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cctype>
 #include <stdexcept>
+#include <iomanip>
+#include <string>
 #include "workload/WorkloadGenerator.hpp"
 
 void CLI::Run() {
@@ -104,6 +106,9 @@ void CLI::ProcessCommand(
     }
     else if (command == "SEED") {
         Seed(args);
+    }
+    else if (command == "COMPARE") {
+        CompareWorkload(args);
     }
     else {
         std::cout << "Unknown command: " << command << '\n';
@@ -489,6 +494,63 @@ void CLI::Seed(const std::vector<std::string>& args) {
     }
     catch (const std::exception& e) {
         std::cout << "Error generating workload: " << e.what() << '\n';
+    }
+}
+
+void CLI::CompareWorkload(const std::vector<std::string>& args) {
+
+    if (!workloadCreated) {
+        std::cout << "No workload available. Generate one using SEED first.\n";
+        return;
+    }
+
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() != 1) {
+        std::cout << "Usage: COMPARE\n";
+        return;
+    }
+
+    try {
+        std::vector<WorkloadComparisonRow> results =
+            WorkloadComparator::Compare(
+                currentWorkload,
+                cache.GetCapacity()
+            );
+
+        std::cout << "\n========== WORKLOAD COMPARISON ==========\n";
+        std::cout << "Workload: " << currentWorkload.getName() << '\n';
+        std::cout << "Total operations: " << currentWorkload.size() << "\n\n";
+
+        std::cout << std::left
+                  << std::setw(12) << "Policy"
+                  << std::setw(10) << "Hits"
+                  << std::setw(10) << "Misses"
+                  << std::setw(12) << "Evictions"
+                  << std::setw(12) << "Switches"
+                  << "Hit Rate\n";
+
+        std::cout << std::string(66, '-') << '\n';
+
+        for (const auto& row : results) {
+            const auto& result = row.result;
+
+            std::cout << std::left
+                      << std::setw(12) << result.policyName
+                      << std::setw(10) << result.hits
+                      << std::setw(10) << result.misses
+                      << std::setw(12) << result.evictions
+                      << std::setw(12) << result.policySwitches
+                      << std::fixed << std::setprecision(2)
+                      << result.hitRate << "%\n";
+        }
+
+        std::cout << "==========================================\n";
+    }
+    catch (const std::exception& e) {
+        std::cout << "Comparison error: " << e.what() << '\n';
     }
 }
 
