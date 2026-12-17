@@ -5,11 +5,15 @@
 #include <vector>
 
 #include "cache/Cache.hpp"
+#include "workload/Workload.hpp"
 
 class CLI {
 private:
     Cache cache;
+    Workload currentWorkload;
+    bool workloadCreated = false;
 
+    
     bool running = true;
     bool cacheCreated = false;
 
@@ -33,6 +37,9 @@ private:
     bool ParseInteger(const std::string& input, int& value) const;
 
     void PrintHelp() const;
+
+
+    void Seed(const std::vector<std::string>& args);
 
 public:
     void Run();

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <stdexcept>
+#include "workload/WorkloadGenerator.hpp"
 
 void CLI::Run() {
     std::string input;
@@ -98,6 +99,9 @@ void CLI::ProcessCommand(
     else if (command == "STATS") {
         Stats(args);
     }
+    else if (command == "SEED") {
+    Seed(args);
+}
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -351,8 +355,122 @@ void CLI::Stats(const std::vector<std::string>& args) {
 
     std::cout << "=================================\n";
 }
+void CLI::Seed(const std::vector<std::string>& args) {
 
+    if (!RequireCache()) {
+        return;
+    }
+
+    if (args.size() < 2) {
+        std::cout << "Invalid SEED command.\n";
+        return;
+    }
+
+    const std::string& type = args[1];
+
+    try {
+
+        Workload newWorkload;
+
+        // Random Workload
+        if (type == "RANDOM") {
+
+            if (args.size() != 5) {
+                std::cout << "Usage:\n";
+                std::cout << "  SEED RANDOM <requestCount> <keyCount> <seed>\n";
+                return;
+            }
+
+            int requestCount;
+            int keyCount;
+            int seed;
+
+            if (!ParseInteger(args[2], requestCount) ||
+                !ParseInteger(args[3], keyCount) ||
+                !ParseInteger(args[4], seed) ||
+                requestCount <= 0 ||
+                keyCount <= 0 ||
+                seed < 0) {
+
+                std::cout << "Invalid parameters.\n";
+                return;
+            }
+
+            newWorkload = WorkloadGenerator::GenerateRandom(
+                requestCount,
+                keyCount,
+                static_cast<unsigned int>(seed)
+            );
+        }
+
+        // Existing Workloads
+        else {
+
+            if (args.size() != 3) {
+                std::cout << "Invalid number of parameters.\n";
+                return;
+            }
+
+            int parameter;
+
+            if (!ParseInteger(args[2], parameter) ||
+                parameter <= 0) {
+
+                std::cout << "Invalid parameter.\n";
+                return;
+            }
+
+            if (type == "REPEATED") {
+
+                newWorkload =
+                    WorkloadGenerator::GenerateRepeatedHotSet(
+                        4, parameter
+                    );
+            }
+
+            else if (type == "SEQUENTIAL") {
+
+                newWorkload =
+                    WorkloadGenerator::GenerateSequentialScan(
+                        cache.GetCapacity(), parameter
+                    );
+            }
+
+            else if (type == "CHANGING") {
+
+                newWorkload =
+                    WorkloadGenerator::GenerateChangingHotSet(
+                        4, parameter
+                    );
+            }
+
+            else {
+                std::cout << "Unknown workload type: "
+                          << type << '\n';
+                return;
+            }
+        }
+
+        currentWorkload = newWorkload;
+        workloadCreated = true;
+
+        std::cout << "\nWorkload generated successfully.\n";
+
+        std::cout << "Name: "
+                  << currentWorkload.getName() << '\n';
+
+        std::cout << "Total requests: "
+                  << currentWorkload.size() << '\n';
+
+    }
+    catch (const std::exception& e) {
+
+        std::cout << "Error generating workload: "
+                  << e.what() << '\n';
+    }
+}
 void CLI::PrintHelp() const {
+
     std::cout << "\nAvailable commands:\n";
 
     std::cout << "  CREATE <capacity>\n";
@@ -363,7 +481,10 @@ void CLI::PrintHelp() const {
     std::cout << "  STATS\n";
     std::cout << "  MODE <FIFO|LRU|ADAPTIVE>\n";
     std::cout << "  CLEAR\n";
-    std::cout << "  SEED <workload-type> [parameters]\n";
+    std::cout << "  SEED REPEATED <requestCount>\n";
+    std::cout << "  SEED SEQUENTIAL <scanLength>\n";
+    std::cout << "  SEED CHANGING <requestsPerPhase>\n";
+    std::cout << "  SEED RANDOM <requestCount> <keyCount> <seed>\n";
     std::cout << "  REPLAY\n";
     std::cout << "  COMPARE\n";
     std::cout << "  HELP\n";
