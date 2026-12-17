@@ -99,9 +99,12 @@ void CLI::ProcessCommand(
     else if (command == "STATS") {
         Stats(args);
     }
+    else if (command == "REPLAY") {
+        ReplayWorkload(args);
+    }
     else if (command == "SEED") {
-    Seed(args);
-}
+        Seed(args);
+    }
     else {
         std::cout << "Unknown command: " << command << '\n';
     }
@@ -355,57 +358,99 @@ void CLI::Stats(const std::vector<std::string>& args) {
 
     std::cout << "=================================\n";
 }
-void CLI::Seed(const std::vector<std::string>& args) {
+
+void CLI::ReplayWorkload(const std::vector<std::string>& args) {
+
+    if (!workloadCreated) {
+        std::cout << "No workload available. Generate one using SEED first.\n";
+        return;
+    }
 
     if (!RequireCache()) {
         return;
     }
 
+    if (args.size() != 3 || args[1] != "WORKLOAD") {
+        std::cout << "Usage: REPLAY WORKLOAD <FIFO|LRU|ADAPTIVE>\n";
+        return;
+    }
+
+    PolicyType policy;
+
+    if (args[2] == "FIFO") {
+        policy = PolicyType::FIFO;
+    }
+    else if (args[2] == "LRU") {
+        policy = PolicyType::LRU;
+    }
+    else if (args[2] == "ADAPTIVE") {
+        policy = PolicyType::ADAPTIVE;
+    }
+    else {
+        std::cout << "Unknown policy: " << args[2] << '\n';
+        return;
+    }
+
+    try {
+        WorkloadRunResult result = WorkloadRunner::Run(
+            currentWorkload,
+            cache.GetCapacity(),
+            policy
+        );
+
+        std::cout << "\n========== REPLAY RESULT ==========\n";
+        std::cout << "Workload: " << result.workloadName << '\n';
+        std::cout << "Policy: " << result.policyName << '\n';
+        std::cout << "Total operations: " << result.totalOperations << '\n';
+        std::cout << "GET requests: " << result.getRequests << '\n';
+        std::cout << "Hits: " << result.hits << '\n';
+        std::cout << "Misses: " << result.misses << '\n';
+        std::cout << "Evictions: " << result.evictions << '\n';
+        std::cout << "Policy switches: " << result.policySwitches << '\n';
+        std::cout << "Hit rate: " << result.hitRate << "%\n";
+        std::cout << "===================================\n";
+    }
+    catch (const std::exception& e) {
+        std::cout << "Replay error: " << e.what() << '\n';
+    }
+}
+
+void CLI::Seed(const std::vector<std::string>& args) {
+
+    if (!RequireCache()) return;
+
     if (args.size() < 2) {
-        std::cout << "Invalid SEED command.\n";
+        std::cout << "Usage: SEED <REPEATED|SEQUENTIAL|CHANGING|RANDOM>\n";
         return;
     }
 
     const std::string& type = args[1];
 
     try {
-
         Workload newWorkload;
 
-        // Random Workload
         if (type == "RANDOM") {
 
             if (args.size() != 5) {
-                std::cout << "Usage:\n";
-                std::cout << "  SEED RANDOM <requestCount> <keyCount> <seed>\n";
+                std::cout << "Usage: SEED RANDOM <requestCount> <keyCount> <seed>\n";
                 return;
             }
 
-            int requestCount;
-            int keyCount;
-            int seed;
+            int requestCount, keyCount, seed;
 
             if (!ParseInteger(args[2], requestCount) ||
                 !ParseInteger(args[3], keyCount) ||
                 !ParseInteger(args[4], seed) ||
-                requestCount <= 0 ||
-                keyCount <= 0 ||
-                seed < 0) {
-
+                requestCount <= 0 || keyCount <= 0 || seed < 0) {
                 std::cout << "Invalid parameters.\n";
                 return;
             }
 
             newWorkload = WorkloadGenerator::GenerateRandom(
-                requestCount,
-                keyCount,
-                static_cast<unsigned int>(seed)
+                requestCount, keyCount, static_cast<unsigned int>(seed)
             );
         }
-
-        // Existing Workloads
         else {
-
             if (args.size() != 3) {
                 std::cout << "Invalid number of parameters.\n";
                 return;
@@ -413,40 +458,24 @@ void CLI::Seed(const std::vector<std::string>& args) {
 
             int parameter;
 
-            if (!ParseInteger(args[2], parameter) ||
-                parameter <= 0) {
-
+            if (!ParseInteger(args[2], parameter) || parameter <= 0) {
                 std::cout << "Invalid parameter.\n";
                 return;
             }
 
             if (type == "REPEATED") {
-
-                newWorkload =
-                    WorkloadGenerator::GenerateRepeatedHotSet(
-                        4, parameter
-                    );
+                newWorkload = WorkloadGenerator::GenerateRepeatedHotSet(4, parameter);
             }
-
             else if (type == "SEQUENTIAL") {
-
-                newWorkload =
-                    WorkloadGenerator::GenerateSequentialScan(
-                        cache.GetCapacity(), parameter
-                    );
+                newWorkload = WorkloadGenerator::GenerateSequentialScan(
+                    cache.GetCapacity(), parameter
+                );
             }
-
             else if (type == "CHANGING") {
-
-                newWorkload =
-                    WorkloadGenerator::GenerateChangingHotSet(
-                        4, parameter
-                    );
+                newWorkload = WorkloadGenerator::GenerateChangingHotSet(4, parameter);
             }
-
             else {
-                std::cout << "Unknown workload type: "
-                          << type << '\n';
+                std::cout << "Unknown workload type: " << type << '\n';
                 return;
             }
         }
@@ -454,21 +483,15 @@ void CLI::Seed(const std::vector<std::string>& args) {
         currentWorkload = newWorkload;
         workloadCreated = true;
 
-        std::cout << "\nWorkload generated successfully.\n";
-
-        std::cout << "Name: "
-                  << currentWorkload.getName() << '\n';
-
-        std::cout << "Total requests: "
-                  << currentWorkload.size() << '\n';
-
+        std::cout << "Workload generated successfully.\n";
+        std::cout << "Name: " << currentWorkload.getName() << '\n';
+        std::cout << "Total requests: " << currentWorkload.size() << '\n';
     }
     catch (const std::exception& e) {
-
-        std::cout << "Error generating workload: "
-                  << e.what() << '\n';
+        std::cout << "Error generating workload: " << e.what() << '\n';
     }
 }
+
 void CLI::PrintHelp() const {
 
     std::cout << "\nAvailable commands:\n";
