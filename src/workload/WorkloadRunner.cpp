@@ -9,6 +9,7 @@ std::string WorkloadRunner::PolicyName(PolicyType policy) {
         case PolicyType::FIFO:     return "FIFO";
         case PolicyType::LRU:      return "LRU";
         case PolicyType::ADAPTIVE: return "ADAPTIVE";
+        case PolicyType::LFU:      return "LFU";
     }
     return "UNKNOWN";
 }
@@ -36,6 +37,9 @@ WorkloadRunResult WorkloadRunner::Run(
             break;
         case PolicyType::ADAPTIVE:
             cache.SetModeAdaptive(); // سیاست اولیه Adaptive در Cache فعلی FIFO است.
+            break;
+        case PolicyType::LFU:
+            cache.SetModeLFU();
             break;
         default:
             throw std::invalid_argument("Unknown replacement policy");

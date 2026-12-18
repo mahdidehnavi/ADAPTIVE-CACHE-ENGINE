@@ -304,12 +304,12 @@ void testComparator() {
     std::vector<WorkloadComparisonRow> results =
         WorkloadComparator::Compare(workload, 4);
 
-    CHECK(results.size() == 3);
-
+    CHECK(results.size() == 4);
     CHECK(results[0].policy == PolicyType::FIFO);
     CHECK(results[1].policy == PolicyType::LRU);
-    CHECK(results[2].policy == PolicyType::ADAPTIVE);
-
+    CHECK(results[2].policy == PolicyType::LFU);
+    CHECK(results[3].policy == PolicyType::ADAPTIVE);
+    
     for (const auto& row : results) {
         CHECK(row.result.totalOperations == 20);
         CHECK(row.result.getRequests == 20);

@@ -14,11 +14,12 @@ std::vector<WorkloadComparisonRow> WorkloadComparator::Compare(
     const PolicyType policies[] = {
         PolicyType::FIFO,
         PolicyType::LRU,
+        PolicyType::LFU,
         PolicyType::ADAPTIVE
     };
 
     std::vector<WorkloadComparisonRow> results;
-    results.reserve(3);
+    results.reserve(4);
 
     for (PolicyType policy : policies) {
         WorkloadComparisonRow row;

@@ -1,6 +1,5 @@
 #include "adaptive/AdaptiveController.hpp"
 
-
 void AdaptiveController::CreatShadowCache(int capacity){
     shadowFIFO.SetShadowCache(capacity,PolicyType::FIFO);
     shadowLRU.SetShadowCache(capacity, PolicyType::LRU);
