@@ -1,0 +1,5 @@
+Run_ID,Timestamp,Workload_Name,Policy,Cache_Capacity,Total_Operations,GET_Requests,Hits,Misses,Hit_Rate,Evictions,Policy_Switches
+"1797610874472001","2026-12-18 19:51:14","Repeated Hot Set","FIFO",3,200,200,66,134,33.00,131,0
+"1797610874472001","2026-12-18 19:51:14","Repeated Hot Set","LRU",3,200,200,132,68,66.00,65,0
+"1797610874472001","2026-12-18 19:51:14","Repeated Hot Set","LFU",3,200,200,132,68,66.00,65,0
+"1797610874472001","2026-12-18 19:51:14","Repeated Hot Set","ADAPTIVE",3,200,200,100,100,50.00,97,1

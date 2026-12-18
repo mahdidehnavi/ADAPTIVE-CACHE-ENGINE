@@ -1,5 +1,7 @@
 
 #include "cli/CLI.hpp"
+#include "csv/csv.hpp"
+#include "workload/WorkloadGenerator.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -8,7 +10,6 @@
 #include <stdexcept>
 #include <iomanip>
 #include <string>
-#include "workload/WorkloadGenerator.hpp"
 
 void CLI::Run() {
     std::string input;
@@ -549,6 +550,14 @@ void CLI::CompareWorkload(const std::vector<std::string>& args) {
                       << std::fixed << std::setprecision(2)
                       << result.hitRate << "%\n";
         }
+
+        CSVExporter::AppendComparison(
+            "results/comparison.csv",
+            cache.GetCapacity(),
+            results
+        );
+
+        std::cout << "\nResults exported to results/comparison.csv\n";
 
         std::cout << "==========================================\n";
     }
