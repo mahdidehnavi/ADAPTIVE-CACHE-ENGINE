@@ -84,6 +84,7 @@ bool LFUPolicy::contains(const Key& key) const {
 }
 
 
+
 Key LFUPolicy::evict() {
     if (buckets.empty()) {
         throw std::out_of_range(
@@ -108,23 +109,7 @@ Key LFUPolicy::evict() {
     return key;
 }
 
-std::vector<Key> LFUPolicy::order() const {
-    std::vector<Key> result;
 
-    result.reserve(index.size());
-
-    for (const auto& [frequency, list] : buckets) {
-        std::vector<Key> keys = list->keysBackToFront();
-
-        result.insert(
-            result.end(),
-            keys.begin(),
-            keys.end()
-        );
-    }
-
-    return result;
-}
 
 std::vector<Key> LFUPolicy::order() const {
     std::vector<Key> result;
@@ -150,4 +135,48 @@ int LFUPolicy::size() const {
 
 std::string LFUPolicy::name() const {
     return "LFU";
+}
+void LFUPolicy::clear() {
+    index.clear();
+    buckets.clear();
+}
+
+bool LFUPolicy::checkInvariants() const {
+    int totalNodes = 0;
+
+    for (const auto& [frequency, list] : buckets) {
+
+        if (frequency <= 0) {
+            return false;
+        }
+
+        if (list == nullptr || list->empty()) {
+            return false;
+        }
+
+        totalNodes += list->size();
+
+        Node* current = list->back();
+
+        while (current != nullptr && current->prev != nullptr) {
+
+            auto it = index.find(current->key);
+
+            if (it == index.end()) {
+                return false;
+            }
+
+            if (it->second.frequency != frequency) {
+                return false;
+            }
+
+            if (it->second.node != current) {
+                return false;
+            }
+
+            current = current->prev;
+        }
+    }
+
+    return totalNodes == static_cast<int>(index.size());
 }
