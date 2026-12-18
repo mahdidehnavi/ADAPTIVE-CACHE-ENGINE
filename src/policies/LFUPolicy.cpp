@@ -107,3 +107,47 @@ Key LFUPolicy::evict() {
 
     return key;
 }
+
+std::vector<Key> LFUPolicy::order() const {
+    std::vector<Key> result;
+
+    result.reserve(index.size());
+
+    for (const auto& [frequency, list] : buckets) {
+        std::vector<Key> keys = list->keysBackToFront();
+
+        result.insert(
+            result.end(),
+            keys.begin(),
+            keys.end()
+        );
+    }
+
+    return result;
+}
+
+std::vector<Key> LFUPolicy::order() const {
+    std::vector<Key> result;
+
+    result.reserve(index.size());
+
+    for (const auto& [frequency, list] : buckets) {
+        std::vector<Key> keys = list->keysBackToFront();
+
+        result.insert(
+            result.end(),
+            keys.begin(),
+            keys.end()
+        );
+    }
+
+    return result;
+}
+
+int LFUPolicy::size() const {
+    return static_cast<int>(index.size());
+}
+
+std::string LFUPolicy::name() const {
+    return "LFU";
+}
