@@ -17,30 +17,28 @@ class DoublyLinkedList {
     Node* tail;
     int count;
 
-    void unlink(Node* n);           //جدا کردن n از لیست
-    void insertAfterHead(Node* n);  // n را درست بعد از head می‌گذارد
+    void unlink(Node* n);           
+    void insertAfterHead(Node* n);  
 
 public:
     DoublyLinkedList();
     ~DoublyLinkedList();
 
-    // کپی ممنوع: دو لیست نباید گره‌های مشترک داشته باشند (double free)
-    DoublyLinkedList(const DoublyLinkedList&)            = delete; //<<<<<<<<<<this
-    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete; //<<<<<<<<<<this
+    DoublyLinkedList(const DoublyLinkedList&)            = delete; 
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete; 
 
-    Node* pushFront(const Key& key);  // گره‌ی جدید می‌سازد، جلوی لیست می‌گذارد و آدرسش را برمی‌گرداند
-    void  moveToFront(Node* n);       // گره‌ی را به جلو می‌برد
-    void  remove(Node* n);            // گره را از لیست جدا و delete می‌کند
+    Node* pushFront(const Key& key);  
+    void  moveToFront(Node* n);       
+    void  remove(Node* n);            
 
-    Node* front() const;              // اولین عنصر رو برمیگردونه
-    Node* back() const;               // آخرین عنصر رو برمیگردونه
+    Node* front() const;            
+    Node* back() const;            
 
     int  size() const;
     bool empty() const;
     void clear();
 
-    // کلید ها رو به ترتیب میریزه داخل وکتور
     std::vector<Key> keysBackToFront() const;
 };
 
-#endif /* DOUBLY_LINKED_LIST_HPP */
+#endif 

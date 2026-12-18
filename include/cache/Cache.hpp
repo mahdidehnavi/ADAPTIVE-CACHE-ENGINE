@@ -42,8 +42,8 @@ class Cache{
     void SetModeFIFO();
     void SetModeLRU();
     void SetModeLFU();
-    void SetModeAdaptive(); //active adaptive
-    void SetActivePolicy(PolicyType type); // taein eshare gar siasat faEal
+    void SetModeAdaptive(); 
+    void SetActivePolicy(PolicyType type); 
 
 
     std::vector<std::pair<Key, int>> GetEntries() const;
@@ -55,4 +55,4 @@ class Cache{
 
 };
 
-#endif /* CACHE_HPP */
+#endif 

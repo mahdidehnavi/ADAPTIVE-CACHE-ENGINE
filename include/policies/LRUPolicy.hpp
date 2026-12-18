@@ -26,6 +26,5 @@ public:
     int         size() const override;
     std::string name() const override;
 
-    // برای تست: آیا لیست و index با هم هماهنگ‌اند؟
     bool checkInvariants() const;
 };
