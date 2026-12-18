@@ -8,6 +8,7 @@ set(UNIT_TESTS
     DoublyLinkedListTests
     FIFOPolicyTests
     LRUPolicyTests
+    LFUPolicyTests
     CacheTests
     AdaptiveControllerTests
 )
