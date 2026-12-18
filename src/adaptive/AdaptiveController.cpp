@@ -5,8 +5,8 @@ void AdaptiveController::CreatShadowCache(int capacity) {
     shadowLRU.SetShadowCache(capacity, PolicyType::LRU);
     shadowLFU.SetShadowCache(capacity, PolicyType::LFU);
 
-    window.SetWindow(10);
-    E=3;
+    window.SetWindow(100);
+
 }
 
 void AdaptiveController::recordGet(const Key& key) {
