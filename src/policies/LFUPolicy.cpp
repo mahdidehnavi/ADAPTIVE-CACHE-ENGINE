@@ -56,3 +56,54 @@ void LFUPolicy::onAccess(const Key& key) {
 
     it->second = NodeInfo{newFrequency, newNode};
 }
+
+void LFUPolicy::onRemove(const Key& key) {
+    auto it = index.find(key);
+
+    if (it == index.end()) {
+        return;
+    }
+
+    int frequency = it->second.frequency;
+    Node* node = it->second.node;
+
+    auto bucketIt = buckets.find(frequency);
+
+    
+    bucketIt->second->remove(node);
+
+    index.erase(it);
+
+    if (bucketIt->second->empty()) {
+        buckets.erase(bucketIt);
+    }
+}
+
+bool LFUPolicy::contains(const Key& key) const {
+    return index.find(key) != index.end();
+}
+
+
+Key LFUPolicy::evict() {
+    if (buckets.empty()) {
+        throw std::out_of_range(
+            "LFUPolicy::evict() on empty policy"
+        );
+    }
+
+    auto bucketIt = buckets.begin();
+
+    Node* victim = bucketIt->second->back();
+
+    Key key = victim->key;
+
+    index.erase(key);
+
+    bucketIt->second->remove(victim);
+
+    if (bucketIt->second->empty()) {
+        buckets.erase(bucketIt);
+    }
+
+    return key;
+}
