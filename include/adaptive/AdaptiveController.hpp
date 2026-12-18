@@ -27,4 +27,4 @@ public:
     void clear();
 };
 
-#endif /* ASAPTIVE_CONTROLLER */
+#endif 

@@ -22,4 +22,4 @@ public:
 };
 
 
-#endif /* ADAPTIVE_REQUESTWINDOW */
+#endif 

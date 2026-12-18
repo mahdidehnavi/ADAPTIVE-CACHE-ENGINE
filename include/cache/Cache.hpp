@@ -55,4 +55,4 @@ class Cache{
 
 };
 
-#endif /* CACHE_HPP */
+#endif 

@@ -25,8 +25,8 @@ public:
     ~DoublyLinkedList();
 
     // کپی ممنوع: دو لیست نباید گره‌های مشترک داشته باشند (double free)
-    DoublyLinkedList(const DoublyLinkedList&)            = delete; //<<<<<<<<<<this
-    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete; //<<<<<<<<<<this
+    DoublyLinkedList(const DoublyLinkedList&)            = delete;
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
 
     Node* pushFront(const Key& key);  // گره‌ی جدید می‌سازد، جلوی لیست می‌گذارد و آدرسش را برمی‌گرداند
     void  moveToFront(Node* n);       // گره‌ی را به جلو می‌برد

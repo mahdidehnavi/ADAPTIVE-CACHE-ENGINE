@@ -55,7 +55,7 @@ WorkloadRunResult WorkloadRunner::Run(
                 Value value = request.value;
                 const bool found = cache.Get(request.key, value);
 
-                // شبیه‌سازی خواندن از منبع اصلی و پر کردن Cache بعد از Miss.
+                
                 if (!found && loadOnMiss) {
                     cache.Put(request.key, request.value);
                 }

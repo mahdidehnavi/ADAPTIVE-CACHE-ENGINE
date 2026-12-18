@@ -23,4 +23,4 @@ public:
     int getMisses() const;
     double getHitRate() const;
 };
-#endif /* SHADOW_CACHE */
+#endif 
