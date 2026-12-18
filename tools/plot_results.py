@@ -1,56 +1,66 @@
+import csv
 import os
-import pandas as pd
 import matplotlib.pyplot as plt
 
 CSV_FILE = "results/comparison.csv"
 OUTPUT_DIR = "results/charts"
 
 
-def main():
+def load_latest_run():
     if not os.path.exists(CSV_FILE):
-        print("Error: CSV file not found.")
-        return
+        raise FileNotFoundError("CSV file not found.")
 
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(CSV_FILE, "r", newline="") as file:
+        reader = csv.DictReader(file)
+        rows = list(reader)
 
-    data = pd.read_csv(CSV_FILE)
+    if not rows:
+        raise ValueError("CSV file is empty.")
 
-    if data.empty:
-        print("Error: CSV file is empty.")
-        return
+    latest_run = rows[-1]["Run_ID"]
 
-    latest_run = data["Run_ID"].iloc[-1]
-    data = data[data["Run_ID"] == latest_run]
+    return [
+        row for row in rows
+        if row["Run_ID"] == latest_run
+    ]
 
-    data = data.sort_values("Policy")
 
-    policies = data["Policy"]
+def create_hit_rate_chart(data):
+    policies = [row["Policy"] for row in data]
+    hit_rates = [float(row["Hit_Rate"]) for row in data]
 
-    # Chart 1: Hit Rate
     plt.figure(figsize=(9, 5))
-    plt.bar(policies, data["Hit_Rate"])
+    plt.bar(policies, hit_rates)
+
     plt.title("Hit Rate Comparison")
     plt.xlabel("Cache Policy")
     plt.ylabel("Hit Rate (%)")
+
     plt.tight_layout()
     plt.savefig(f"{OUTPUT_DIR}/hit_rate.png")
     plt.close()
 
-    # Chart 2: Hits and Misses
-    plt.figure(figsize=(9, 5))
-    x = range(len(data))
+
+def create_hits_misses_chart(data):
+    policies = [row["Policy"] for row in data]
+    hits = [int(row["Hits"]) for row in data]
+    misses = [int(row["Misses"]) for row in data]
+
+    x = range(len(policies))
     width = 0.35
+
+    plt.figure(figsize=(9, 5))
 
     plt.bar(
         [i - width / 2 for i in x],
-        data["Hits"],
+        hits,
         width,
         label="Hits"
     )
 
     plt.bar(
         [i + width / 2 for i in x],
-        data["Misses"],
+        misses,
         width,
         label="Misses"
     )
@@ -60,22 +70,43 @@ def main():
     plt.xlabel("Cache Policy")
     plt.ylabel("Number of Requests")
     plt.legend()
+
     plt.tight_layout()
     plt.savefig(f"{OUTPUT_DIR}/hits_misses.png")
     plt.close()
 
-    # Chart 3: Evictions
+
+def create_evictions_chart(data):
+    policies = [row["Policy"] for row in data]
+    evictions = [int(row["Evictions"]) for row in data]
+
     plt.figure(figsize=(9, 5))
-    plt.bar(policies, data["Evictions"])
+    plt.bar(policies, evictions)
+
     plt.title("Evictions Comparison")
     plt.xlabel("Cache Policy")
     plt.ylabel("Number of Evictions")
+
     plt.tight_layout()
     plt.savefig(f"{OUTPUT_DIR}/evictions.png")
     plt.close()
 
-    print("Charts generated successfully.")
-    print(f"Output directory: {OUTPUT_DIR}")
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    try:
+        data = load_latest_run()
+
+        create_hit_rate_chart(data)
+        create_hits_misses_chart(data)
+        create_evictions_chart(data)
+
+        print("Charts generated successfully.")
+        print(f"Output directory: {OUTPUT_DIR}")
+
+    except (FileNotFoundError, ValueError, KeyError) as error:
+        print(f"Error: {error}")
 
 
 if __name__ == "__main__":
