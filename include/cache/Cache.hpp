@@ -4,6 +4,7 @@
 #include "adaptive/AdaptiveController.hpp"
 #include "policies/FIFOPolicy.hpp"
 #include "policies/LRUPolicy.hpp"
+#include "policies/LFUPolicy.hpp"
 #include <vector>
 #include <utility>
 #include <string>
@@ -15,7 +16,7 @@ class Cache{
     ReplacementPolicy * active =nullptr; 
     LRUPolicy LRU;
     FIFOPolicy FIFO;
-
+    LFUPolicy LFU;
     PolicyType CacheMode=PolicyType::FIFO;
 
     
@@ -40,6 +41,7 @@ class Cache{
 
     void SetModeFIFO();
     void SetModeLRU();
+    void SetModeLFU();
     void SetModeAdaptive(); //active adaptive
     void SetActivePolicy(PolicyType type); // taein eshare gar siasat faEal
 

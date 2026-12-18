@@ -11,6 +11,7 @@ void Cache::Create(int capacity) {
     data.clear();
     FIFO.clear();
     LRU.clear();
+    LFU.clear();
 
     controller.CreatShadowCache(capacity);
 
@@ -47,12 +48,11 @@ void Cache::Put(Key key, int value) {
 
         data.erase(victim);
 
-        // Remove the victim from the inactive policy too
-        if (active == &FIFO) {
-            LRU.onRemove(victim);
-        } else {
-            FIFO.onRemove(victim);
-        }
+       // Remove victim from all policies.
+        // The active policy has already evicted it.
+        FIFO.onRemove(victim);
+        LRU.onRemove(victim);
+        LFU.onRemove(victim);
 
         ++evictions;
         lastEvicted = victim;
@@ -63,6 +63,7 @@ void Cache::Put(Key key, int value) {
 
     FIFO.onInsert(key);
     LRU.onInsert(key);
+    LFU.onInsert(key);
 }
  bool Cache::Get(const Key& key, int& value) {
 
@@ -78,7 +79,10 @@ void Cache::Put(Key key, int value) {
     else {
         ++hits;
         value = it->second;
-        active->onAccess(key);
+
+        FIFO.onAccess(key);
+        LRU.onAccess(key);
+        LFU.onAccess(key);
     }
 
     if (CacheMode == PolicyType::ADAPTIVE &&
@@ -115,6 +119,7 @@ bool Cache::Remove(Key key) {
 
     FIFO.onRemove(key);
     LRU.onRemove(key);
+    LFU.onRemove(key);
 
     return true;
 }
@@ -125,6 +130,7 @@ int Cache::GetSwitchCount()const{
 void Cache::clear(){
     FIFO.clear();
     LRU.clear();
+    LFU.clear();
     data.clear();
     controller.clear();
     hits = 0;
@@ -152,9 +158,16 @@ void Cache::SetActivePolicy(PolicyType type){ // taein eshare gar siasat faEal
     case PolicyType::LRU:
         active = &LRU;
         break;
+    case PolicyType::LFU:
+        active = &LFU;
+        break;
     }
 }
 
+void Cache::SetModeLFU() {
+    CacheMode = PolicyType::LFU;
+    active = &LFU;
+}
 
 std::vector<std::pair<Key, int>> Cache::GetEntries() const {
     std::vector<std::pair<Key, int>> entries;
