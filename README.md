@@ -1,9 +1,4 @@
 # ⚙️ ADAPTIVE CACHE ENGINE
-
-[![C++](https://img.shields.io/badge/C++-17-blue.svg)](https://isocpp.org/)
-[![CMake](https://img.shields.io/badge/CMake-3.10%2B-green.svg)](https://cmake.org/)
-![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
-
 > A C++17 cache simulation engine for implementing and comparing replacement policies, featuring an adaptive strategy and performance analysis tools.
 
 ---
