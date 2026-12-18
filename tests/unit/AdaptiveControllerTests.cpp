@@ -162,6 +162,7 @@ void testTieKeepsCurrentPolicy() {
 
     CHECK(controller.evaluate(PolicyType::FIFO) == PolicyType::FIFO);
     CHECK(controller.evaluate(PolicyType::LRU) == PolicyType::LRU);
+    CHECK(controller.evaluate(PolicyType::LFU) == PolicyType::LFU);
 }
 
 void testControllerClear() {
@@ -179,6 +180,28 @@ void testControllerClear() {
     CHECK(!controller.shouldEvaluate());
 }
 
+void testLFUSelection() {
+    AdaptiveController controller;
+    controller.CreatShadowCache(2);
+
+    // LFU performs better than FIFO and LRU.
+    std::vector<Key> requests = {
+        "A", "A", "B", "C"
+    };
+
+    for (const Key& key : requests) {
+        controller.recordGet(key);
+    }
+
+    // Fill the remaining window.
+    for (int i = 0; i < 96; ++i) {
+        controller.recordGet("A");
+    }
+
+    CHECK(controller.shouldEvaluate());
+    CHECK(controller.evaluate(PolicyType::FIFO) == PolicyType::LFU);
+}
+
 int main() {
     testWindowAdd();
     testWindowFull();
@@ -189,6 +212,7 @@ int main() {
     testEvaluationTiming();
     testFIFOSelection();
     testLRUSelection();
+    testLFUSelection(); 
     testTieKeepsCurrentPolicy();
     testControllerClear();
 

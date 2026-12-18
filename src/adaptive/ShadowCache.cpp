@@ -1,6 +1,7 @@
 #include "adaptive/ShadowCache.hpp"
 #include "policies/FIFOPolicy.hpp"
 #include "policies/LRUPolicy.hpp"
+#include "policies/LFUPolicy.hpp"
 
 #include <memory>
 
@@ -13,6 +14,9 @@ void ShadowCache::SetShadowCache(int capacity, PolicyType type){
     else if (type == PolicyType::LRU) {
         policy = std::make_unique<LRUPolicy>();
     }
+    else if (type == PolicyType::LFU) {
+        policy = std::make_unique<LFUPolicy>();
+    }    
 }
 bool ShadowCache::Get(const Key& key) {
 

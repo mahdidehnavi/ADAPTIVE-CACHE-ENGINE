@@ -151,6 +151,41 @@ void testCreateResetsCache() {
     CHECK(cache.GetSwitchCount() == 0);
 }
 
+void testAdaptiveSwitchToLFU() {
+    Cache cache;
+    cache.Create(2);
+    cache.SetModeAdaptive();
+
+    cache.Put("A", 10);
+    cache.Put("B", 20);
+
+    CHECK(cache.GetActivePolicyName() == "FIFO");
+
+    int value = 0;
+
+    std::vector<Key> requests = {
+        "A", "A", "B", "C"
+    };
+
+    for (const Key& key : requests) {
+        cache.Get(key, value);
+    }
+
+    for (int i = 0; i < 96; ++i) {
+        cache.Get("A", value);
+    }
+
+    CHECK(cache.GetActivePolicyName() == "LFU");
+    CHECK(cache.GetSwitchCount() == 1);
+
+    CHECK(cache.GetSize() == 2);
+
+    CHECK(cache.Get("A", value));
+    CHECK(value == 10);
+
+    CHECK(cache.Get("B", value));
+    CHECK(value == 20);
+}
 int main() {
     testCreate();
     testPutAndGet();
@@ -161,6 +196,7 @@ int main() {
     testCapacityOne();
     testInvalidCapacity();
     testCreateResetsCache();
+    testAdaptiveSwitchToLFU();
 
     return testResult();
 }

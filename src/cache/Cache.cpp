@@ -65,7 +65,7 @@ void Cache::Put(Key key, int value) {
     LRU.onInsert(key);
     LFU.onInsert(key);
 }
- bool Cache::Get(const Key& key, int& value) {
+bool Cache::Get(const Key& key, int& value) {
 
     if (CacheMode == PolicyType::ADAPTIVE) {
         controller.recordGet(key);
@@ -88,10 +88,17 @@ void Cache::Put(Key key, int value) {
     if (CacheMode == PolicyType::ADAPTIVE &&
         controller.shouldEvaluate()) {
 
-        PolicyType currentPolicy =
-            (active == &FIFO)
-                ? PolicyType::FIFO
-                : PolicyType::LRU;
+        PolicyType currentPolicy;
+
+        if (active == &FIFO) {
+            currentPolicy = PolicyType::FIFO;
+        }
+        else if (active == &LRU) {
+            currentPolicy = PolicyType::LRU;
+        }
+        else {
+            currentPolicy = PolicyType::LFU;
+        }
 
         PolicyType selectedPolicy =
             controller.evaluate(currentPolicy);

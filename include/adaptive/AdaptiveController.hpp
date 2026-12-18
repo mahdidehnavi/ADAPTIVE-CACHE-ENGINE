@@ -10,6 +10,7 @@ private:
 
     ShadowCache shadowFIFO;
     ShadowCache shadowLRU;
+    ShadowCache shadowLFU;
 
     int E=25;
     int requestsSinceEvaluation=0;
