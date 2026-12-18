@@ -256,9 +256,12 @@ void CLI::SetMode(const std::vector<std::string>& args) {
     else if (mode == "ADAPTIVE") {
         cache.SetModeAdaptive();
     }
+    else if (mode == "LFU") {
+        cache.SetModeLFU();
+    }
     else {
         std::cout << "Invalid mode: " << args[1] << '\n';
-        std::cout << "Available modes: FIFO, LRU, ADAPTIVE\n";
+        std::cout << "Available modes: FIFO, LRU, LFU, ADAPTIVE\n";
         return;
     }
 
@@ -564,7 +567,7 @@ void CLI::PrintHelp() const {
     std::cout << "  REMOVE <key>\n";
     std::cout << "  DISPLAY\n";
     std::cout << "  STATS\n";
-    std::cout << "  MODE <FIFO|LRU|ADAPTIVE>\n";
+    std::cout << "  Usage: MODE <FIFO|LRU|LFU|ADAPTIVE>\n";;
     std::cout << "  CLEAR\n";
     std::cout << "  SEED REPEATED <requestCount>\n";
     std::cout << "  SEED SEQUENTIAL <scanLength>\n";
