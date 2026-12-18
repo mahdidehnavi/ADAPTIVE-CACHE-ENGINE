@@ -1,78 +1,74 @@
 # ⚙️ ADAPTIVE CACHE ENGINE
 
-![C++](https://img.shields.io/badge/C++-17-blue.svg)
-![CMake](https://img.shields.io/badge/CMake-3.10%2B-green.svg)
-![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey.svg)
+[![C++](https://img.shields.io/badge/C++-17-blue.svg)](https://isocpp.org/)
+[![CMake](https://img.shields.io/badge/CMake-3.10%2B-green.svg)](https://cmake.org/)
+![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
 
-> A C++17 cache simulation engine for implementing, testing, and comparing cache replacement policies, featuring an adaptive strategy and performance analysis tools.
-
----
-
-## 🗂 Table of Contents
-
-- [About](#-about)
-- [Features](#-features)
-- [Replacement Policies](#-replacement-policies)
-- [Workload Simulation](#-workload-simulation)
-- [Performance Analysis](#-performance-analysis)
-- [Project Architecture](#-project-architecture)
-- [Installation](#-installation)
-- [CLI Commands](#-cli-commands)
-- [Technologies](#-technologies)
-- [Programming Concepts](#-programming-concepts)
+> A C++17 cache simulation engine for implementing and comparing replacement policies, featuring an adaptive strategy and performance analysis tools.
 
 ---
 
-## 📖 About
+# 🗂 Table of Contents
 
-**Adaptive Cache Engine** is a C++17 project developed to simulate cache behavior and evaluate different cache replacement strategies under various workloads.
-
-It implements FIFO, LRU, LFU, and an adaptive policy that can switch between strategies based on workload behavior.
-
-The project provides an interactive command-line interface, workload simulation, performance comparison, CSV export, and chart generation.
-
----
-
-## ✨ Features
-
-- Configurable cache capacity.
-- Cache operations: PUT, GET, REMOVE, and CLEAR.
-- Multiple cache replacement policies.
-- Adaptive policy selection.
-- Predefined workload generation and replay.
-- Performance comparison between policies.
-- Cache statistics and eviction tracking.
-- CSV export of experimental results.
-- Automatic performance chart generation.
+- [📖 About the Project](#-about-the-project)
+- [✨ Features](#-features)
+- [🧠 Cache Replacement Policies](#-cache-replacement-policies)
+- [🔬 Workload Simulation](#-workload-simulation)
+- [📊 Performance Evaluation](#-performance-evaluation)
+- [📁 Project Architecture](#-project-architecture)
+- [📥 Installation](#-installation)
+- [💻 Usage](#-usage)
+- [🛠️ Technologies Used](#️-technologies-used)
+- [🎯 Programming Concepts](#-programming-concepts)
 
 ---
 
-## 🧠 Replacement Policies
+# 📖 About the Project
+
+**ADAPTIVE CACHE ENGINE** is a C++17 project designed to simulate cache operations and evaluate different cache replacement algorithms.
+
+The engine implements FIFO, LRU, LFU, and an adaptive replacement policy. It also provides workload simulation, performance comparison, CSV export, and chart generation.
+
+---
+
+# ✨ Features
+
+| Feature | Description |
+|---|---|
+| Cache Management | Create, insert, retrieve, remove, and clear cache entries. |
+| Multiple Policies | Supports FIFO, LRU, LFU, and ADAPTIVE. |
+| Workload Simulation | Generate and execute predefined workloads. |
+| Performance Comparison | Compare policies under identical conditions. |
+| Statistics | Track hits, misses, evictions, and hit rate. |
+| CSV Export | Save comparison results for further analysis. |
+| Visualization | Generate performance charts using Python. |
+
+---
+
+# 🧠 Cache Replacement Policies
 
 | Policy | Description |
 |---|---|
 | **FIFO** | Replaces the oldest inserted entry. |
 | **LRU** | Replaces the least recently accessed entry. |
 | **LFU** | Replaces the least frequently accessed entry. |
-| **ADAPTIVE** | Dynamically selects a replacement strategy based on workload behavior. |
+| **ADAPTIVE** | Uses an adaptive strategy to select between replacement policies. |
 
 ---
 
-## 🔬 Workload Simulation
+# 🔬 Workload Simulation
 
-The engine provides predefined workloads to evaluate cache performance under different access patterns:
+The engine provides different workload scenarios to evaluate cache behavior:
 
-- **Repeated Hot Set:** Frequently accesses a small group of entries.
-- **Sequential Scan:** Accesses a sequence of different entries.
-- **Changing Hot Set:** Changes frequently accessed entries over time.
-
-These workloads help analyze how replacement policies respond to different access patterns.
+- **Repeated Hot Set** — Repeatedly accesses a small group of entries.
+- **Sequential Scan** — Accesses a sequence of different entries.
+- **Changing Hot Set** — Changes the frequently accessed entries over time.
 
 ---
 
-## 📊 Performance Analysis
+# 📊 Performance Evaluation
 
-The engine evaluates policies using the following metrics:
+The engine compares policies using the following metrics:
 
 | Metric | Description |
 |---|---|
@@ -82,15 +78,11 @@ The engine evaluates policies using the following metrics:
 | Evictions | Number of removed cache entries. |
 | Policy Switches | Number of adaptive policy changes. |
 
-Hit Rate is calculated as:
-
-\[
-Hit\ Rate = \frac{Hits}{GET\ Requests} \times 100
-\]
-
 ### Example Results
 
-Example comparison using a cache capacity of 3 and 200 requests:
+Cache Capacity: **3**  
+Total Operations: **200**  
+Workload: **Repeated Hot Set**
 
 | Policy | Hits | Misses | Evictions | Hit Rate |
 |---|---:|---:|---:|---:|
@@ -101,51 +93,49 @@ Example comparison using a cache capacity of 3 and 200 requests:
 
 ---
 
-## 📁 Project Architecture
+# 📁 Project Architecture
 
-The project follows a modular architecture, separating cache management, replacement algorithms, workload simulation, and performance analysis.
+The project is organized into independent modules:
 
 | Module | Responsibility |
 |---|---|
-| **Cache** | Manages cache entries and basic operations. |
-| **Policies** | Implements FIFO, LRU, and LFU replacement algorithms. |
-| **Adaptive** | Handles adaptive replacement strategy and policy selection. |
-| **Data Structures** | Provides supporting data structures. |
-| **Workload** | Generates, executes, and compares workloads. |
-| **CLI** | Provides an interactive command-line interface. |
-| **CSV** | Exports performance results for further analysis. |
-| **Tools** | Generates charts from experimental data. |
-| **Tests** | Contains tests for project components. |
-
-The separation of these modules improves code organization, maintainability, and extensibility.
+| `cache` | Cache management and operations. |
+| `policies` | Replacement algorithm implementations. |
+| `adaptive` | Adaptive policy management. |
+| `data_structures` | Supporting data structures. |
+| `workload` | Workload generation and execution. |
+| `cli` | Command-line interface. |
+| `csv` | Exporting comparison results. |
+| `tools` | Performance visualization scripts. |
+| `tests` | Project testing. |
 
 ---
 
-## 📥 Installation
+# 📥 Installation
 
-### Prerequisites
+## Prerequisites
 
 - C++17-compatible compiler
 - CMake 3.10+
 - Git
 - Python 3
-- Matplotlib (for charts)
+- Matplotlib
 
-### Clone
+## Clone Repository
 
 ```bash
 git clone https://github.com/mahdidehnavi/ADAPTIVE-CACHE-ENGINE.git
 cd ADAPTIVE-CACHE-ENGINE
 ```
 
-### Build
+## Build
 
 ```bash
 cmake -S . -B build
 cmake --build build -j2
 ```
 
-### Run
+## Run
 
 ```bash
 ./build/a
@@ -153,7 +143,9 @@ cmake --build build -j2
 
 ---
 
-## 💻 CLI Commands
+# 💻 Usage
+
+The interactive CLI supports the following commands:
 
 | Command | Description |
 |---|---|
@@ -164,11 +156,11 @@ cmake --build build -j2
 | `MODE <policy>` | Change replacement mode. |
 | `CLEAR` | Clear the cache. |
 | `DISPLAY` | Display cache contents. |
-| `STATS` | Show cache statistics. |
+| `STATS` | Display cache statistics. |
 | `REPLAY <workload>` | Replay a workload. |
 | `SEED <scenario> <count>` | Generate a workload. |
 | `COMPARE` | Compare replacement policies. |
-| `HELP` | Show available commands. |
+| `HELP` | Display available commands. |
 | `EXIT` | Exit the application. |
 
 ### Example
@@ -180,17 +172,15 @@ COMPARE
 EXIT
 ```
 
----
+## CSV Export & Charts
 
-## 📈 CSV Export and Visualization
-
-Comparison results are automatically appended to:
+Comparison results are automatically saved to:
 
 ```text
 results/comparison.csv
 ```
 
-To generate performance charts:
+Generate performance charts using:
 
 ```bash
 python3 tools/plot_results.py
@@ -206,52 +196,30 @@ Charts are saved in `results/charts/`.
 
 ---
 
-## 🛠️ Technologies
+# 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| C++17 | Main programming language |
+| C++17 | Core implementation |
 | CMake | Build system |
 | STL | Data structures and utilities |
-| Python 3 | Visualization |
+| Python 3 | Data visualization |
 | Matplotlib | Chart generation |
-| CSV | Result storage |
+| CSV | Experimental data storage |
 | Git & GitHub | Version control |
 
 ---
 
-## 🎓 Programming Concepts
+# 🎯 Programming Concepts
 
 - Object-Oriented Programming
 - Data Structures and Algorithms
-- Cache Replacement Strategies
+- Cache Replacement Algorithms
 - Adaptive Algorithm Selection
 - Time and Space Complexity
 - Modular Software Architecture
-- File Handling and CSV Processing
-- Performance Evaluation
-
----
-
-## 🚀 Future Improvements
-
-- Additional replacement algorithms.
-- More realistic workloads.
-- Improved adaptive selection mechanisms.
-- Expanded performance metrics.
-- More advanced visualizations.
-- Graphical cache monitoring.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
-4. Submit a Pull Request.
+- File Handling
+- Performance Analysis
 
 ---
 
