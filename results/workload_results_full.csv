@@ -1,0 +1,37 @@
+Run_ID,Run_Timestamp,Workload_Name,Workload_Description,Algorithm_Name,Cache_Capacity_Entries,Total_Operations_Count,GET_Requests_Count,Cache_Hits_Count,Cache_Misses_Count,Hit_Rate_Percent,Miss_Rate_Percent,Evictions_Count,Adaptive_Policy_Switches_Count
+"1797596489692343","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","FIFO",2,1000,1000,0,1000,0.00,100.00,998,0
+"1797596489692343","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","LRU",2,1000,1000,0,1000,0.00,100.00,998,0
+"1797596489692343","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","ADAPTIVE",2,1000,1000,0,1000,0.00,100.00,998,0
+"1797596489703372","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","FIFO",3,1000,1000,333,667,33.30,66.70,664,0
+"1797596489703372","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","LRU",3,1000,1000,665,335,66.50,33.50,332,0
+"1797596489703372","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","ADAPTIVE",3,1000,1000,632,368,63.20,36.80,365,1
+"1797596489707926","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","FIFO",4,1000,1000,996,4,99.60,0.40,0,0
+"1797596489707926","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","LRU",4,1000,1000,996,4,99.60,0.40,0,0
+"1797596489707926","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","ADAPTIVE",4,1000,1000,996,4,99.60,0.40,0,0
+"1797596489712785","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","FIFO",5,1000,1000,996,4,99.60,0.40,0,0
+"1797596489712785","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","LRU",5,1000,1000,996,4,99.60,0.40,0,0
+"1797596489712785","2026-12-18 15:51:29","Repeated Hot Set","Repeated GETs from A, B, C and D; A and B occur more often","ADAPTIVE",5,1000,1000,996,4,99.60,0.40,0,0
+"1797596489713642","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","FIFO",2,104,102,0,102,0.00,100.00,102,0
+"1797596489713642","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","LRU",2,104,102,0,102,0.00,100.00,102,0
+"1797596489713642","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","ADAPTIVE",2,104,102,0,102,0.00,100.00,102,0
+"1797596489715241","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","FIFO",3,106,103,0,103,0.00,100.00,103,0
+"1797596489715241","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","LRU",3,106,103,0,103,0.00,100.00,103,0
+"1797596489715241","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","ADAPTIVE",3,106,103,0,103,0.00,100.00,103,0
+"1797596489716595","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","FIFO",4,108,104,0,104,0.00,100.00,104,0
+"1797596489716595","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","LRU",4,108,104,0,104,0.00,100.00,104,0
+"1797596489716595","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","ADAPTIVE",4,108,104,0,104,0.00,100.00,104,0
+"1797596489718059","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","FIFO",5,110,105,0,105,0.00,100.00,105,0
+"1797596489718059","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","LRU",5,110,105,0,105,0.00,100.00,105,0
+"1797596489718059","2026-12-18 15:51:29","Sequential Scan","Preload hot keys, GET unique scan keys once, then GET hot keys again","ADAPTIVE",5,110,105,0,105,0.00,100.00,105,0
+"1797596489720901","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","FIFO",2,244,244,0,244,0.00,100.00,242,0
+"1797596489720901","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","LRU",2,244,244,0,244,0.00,100.00,242,0
+"1797596489720901","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","ADAPTIVE",2,244,244,0,244,0.00,100.00,242,0
+"1797596489724146","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","FIFO",3,244,244,0,244,0.00,100.00,241,0
+"1797596489724146","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","LRU",3,244,244,0,244,0.00,100.00,241,0
+"1797596489724146","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","ADAPTIVE",3,244,244,0,244,0.00,100.00,241,0
+"1797596489725966","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","FIFO",4,244,244,236,8,96.72,3.28,4,0
+"1797596489725966","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","LRU",4,244,244,236,8,96.72,3.28,4,0
+"1797596489725966","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","ADAPTIVE",4,244,244,236,8,96.72,3.28,4,0
+"1797596489727118","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","FIFO",5,244,244,236,8,96.72,3.28,3,0
+"1797596489727118","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","LRU",5,244,244,236,8,96.72,3.28,3,0
+"1797596489727118","2026-12-18 15:51:29","Changing Hot Set","GET A-D first, then switch access pattern to W-Z, then check W-Z","ADAPTIVE",5,244,244,236,8,96.72,3.28,3,0
