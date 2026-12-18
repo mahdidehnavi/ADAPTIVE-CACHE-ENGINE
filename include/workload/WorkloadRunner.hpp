@@ -14,7 +14,7 @@ struct WorkloadRunResult {
     int misses = 0;
     int evictions = 0;
     int policySwitches = 0;
-    double hitRate = 0.0; // درصد، بین 0 تا 100
+    double hitRate = 0.0; 
 };
 
 class WorkloadRunner {
