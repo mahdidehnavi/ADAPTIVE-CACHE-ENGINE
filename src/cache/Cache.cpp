@@ -48,8 +48,6 @@ void Cache::Put(Key key, int value) {
 
         data.erase(victim);
 
-       // Remove victim from all policies.
-        // The active policy has already evicted it.
         FIFO.onRemove(victim);
         LRU.onRemove(victim);
         LFU.onRemove(victim);
