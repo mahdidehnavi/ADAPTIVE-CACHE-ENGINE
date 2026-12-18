@@ -5,7 +5,7 @@
 
 #include "cache/CacheEntry.hpp"
 
-enum PolicyType {FIFO, LRU , ADAPTIVE};
+enum PolicyType {FIFO, LRU ,ADAPTIVE, LFU};
 
 class ReplacementPolicy {
 public:
